@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Protein">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <title>Protein Tracker 1.2</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #1c1c1e;
+      --card-elevated: #2c2c2e;
+      --sep: #2c2c2e;
+      --green: #5fd47a;
+      --green-press: #4bbc66;
+      --ring-track: #0f2a17;
+      --text: #ffffff;
+      --muted: #8e8e93;
+      --muted-2: #636366;
+      --danger: #ff453a;
+      --switch-off: #39393d;
+      --tabbar: #1c1c1e;
+      --tab-active: #000000;
+      --max: 480px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100%;
+      height: 100%;
+      overflow: hidden;
+      color-scheme: dark;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    button, input { font-family: inherit; color: inherit; }
+
+    #app {
+      width: 100%;
+      max-width: var(--max);
+      height: 100dvh;
+      height: 100vh;
+      position: relative;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(0);
+    }
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 90px 1fr 90px;
+      align-items: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 6px) 8px 4px;
+      flex-shrink: 0;
+    }
+    .header .text-btn { white-space: nowrap; padding-left: 2px; padding-right: 2px; }
+    .header h1 {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+    .header-side {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .header-side.right { justify-content: flex-end; }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--green);
+      background: none;
+      border: none;
+      border-radius: 50%;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .icon-btn:active { opacity: 0.65; }
+    .icon-btn svg { width: 24px; height: 24px; display: block; }
+    .icon-btn.muted { color: var(--muted); }
+
+    .text-btn {
+      background: none;
+      border: none;
+      color: var(--green);
+      font-size: 17px;
+      font-weight: 500;
+      padding: 8px 10px;
+      min-height: 44px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .text-btn:active { opacity: 0.65; }
+    .text-btn.danger { color: var(--danger); }
+
+    /* Today ring */
+    .ring-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 24px 20px;
+      flex-shrink: 0;
+    }
+    .ring {
+      position: relative;
+      width: 236px;
+      height: 236px;
+    }
+    .ring svg { width: 100%; height: 100%; display: block; }
+    .ring-track { fill: none; stroke: var(--ring-track); stroke-width: 16; }
+    .ring-arc {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 16;
+      stroke-linecap: round;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+      transition: stroke-dashoffset 0.5s ease;
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .ring-label {
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      white-space: nowrap;
+      color: var(--text);
+    }
+    .ring-now { font-size: 28px; }
+    .ring-goal { font-size: 28px; }
+    .ring-label.met .ring-now { color: var(--green); }
+    .last-updated {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    /* Today log */
+    .today-log {
+      display: flex;
+      flex-direction: column;
+      padding: 0 18px;
+      flex: 1;
+      min-height: 0;
+    }
+    .add-wide {
+      width: 100%;
+      flex-shrink: 0;
+      min-height: 60px;
+      border: none;
+      border-radius: 18px;
+      background: var(--green);
+      color: #041208;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      touch-action: manipulation;
+      margin-bottom: 8px;
+    }
+    .add-wide:active { background: var(--green-press); }
+    .add-wide svg { width: 22px; height: 22px; display: block; }
+
+    .pills {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .pill {
+      background: var(--card);
+      border: none;
+      border-radius: 18px;
+      padding: 14px 18px;
+      min-height: 52px;
+      text-align: left;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      color: var(--text);
+      cursor: pointer;
+      touch-action: manipulation;
+      width: 100%;
+    }
+    .pill:active { background: var(--card-elevated); }
+    .pill-empty {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 15px;
+      padding: 16px 8px;
+    }
+
+    /* Tab bar */
+    .tabbar {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      height: 60px;
+      background: var(--tabbar);
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      z-index: 20;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .tab {
+      flex: 1;
+      height: 52px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -0.1px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .tab svg { width: 22px; height: 22px; display: block; }
+    .tab.active {
+      background: var(--tab-active);
+      color: var(--green);
+    }
+
+    /* Stats */
+    .stats-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 0 16px 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 6px;
+      min-height: 40px;
+    }
+    .week-nav h2 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      text-align: center;
+      flex: 1;
+    }
+    .week-nav .icon-btn[disabled] { color: var(--muted-2); pointer-events: none; }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .card-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .card-value {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+      color: var(--green);
+      line-height: 1.15;
+    }
+
+    .chart {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 4px;
+      height: 132px;
+      padding: 2px 0 0;
+    }
+    .chart-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+    }
+    .chart-val {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      height: 16px;
+      line-height: 16px;
+      margin-bottom: 4px;
+    }
+    .chart-track {
+      flex: 1;
+      width: 100%;
+      max-width: 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .chart-bar {
+      width: 100%;
+      background: var(--green);
+      border-radius: 6px 6px 3px 3px;
+      min-height: 0;
+      transition: height 0.35s ease;
+    }
+    .chart-bar.zero { background: var(--card-elevated); min-height: 4px; }
+    .chart-day {
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .week-list { padding: 2px 16px 0; }
+    .week-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--sep);
+    }
+    .week-list .week-row:last-of-type { border-bottom: none; }
+    .week-row-left {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.2px;
+      min-width: 0;
+    }
+    .week-row-left .slash { color: var(--muted); font-weight: 400; }
+    .week-row-val {
+      font-size: 17px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .week-row.met .week-row-val { color: var(--green); }
+    .week-avg {
+      border-top: 1px solid var(--sep);
+      margin-top: 2px;
+      padding: 10px 0 6px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .week-avg strong {
+      color: var(--text);
+      font-weight: 650;
+    }
+
+    /* Sheets */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.56);
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .overlay.open { opacity: 1; pointer-events: auto; }
+
+    .sheet {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(110%);
+      transition: transform 0.28s ease;
+      pointer-events: none;
+    }
+    .sheet.open { transform: translateY(0); pointer-events: auto; }
+
+    .sheet-header {
+      display: grid;
+      grid-template-columns: 72px 1fr 72px;
+      align-items: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 6px) 8px 10px;
+      flex-shrink: 0;
+    }
+    .sheet-header h1 {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: -0.3px;
+    }
+
+    .sheet-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .form-card {
+      background: var(--card);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .form-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--sep);
+    }
+    .form-row:last-child { border-bottom: none; }
+    .form-row label {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      flex-shrink: 0;
+      width: 108px;
+    }
+    .form-row input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      font-weight: 500;
+      text-align: right;
+      padding: 12px 0;
+      color: var(--text);
+    }
+    .form-row input::placeholder { color: var(--muted-2); }
+
+    .search-btn {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border: none;
+      background: none;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 50%;
+      touch-action: manipulation;
+    }
+    .search-btn:active { opacity: 0.65; }
+    .search-btn svg { width: 20px; height: 20px; }
+
+    .primary-btn {
+      display: block;
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: 16px;
+      background: var(--green);
+      color: #041208;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      touch-action: manipulation;
+      margin-bottom: 22px;
+    }
+    .primary-btn:active { background: var(--green-press); }
+    .primary-btn:disabled { opacity: 0.35; cursor: default; }
+
+    .prev-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 0 4px 8px;
+    }
+    .prev-head h2 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .prev-edit {
+      background: none;
+      border: none;
+      color: var(--muted-2);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 4px;
+      min-height: 36px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .prev-edit:active { opacity: 0.65; }
+
+    .prev-card {
+      background: var(--card);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .prev-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 52px;
+      padding: 8px 12px 8px 16px;
+      border-bottom: 1px solid var(--sep);
+    }
+    .prev-card .prev-row:last-child { border-bottom: none; }
+    .prev-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 16px;
+      font-weight: 500;
+      text-align: left;
+    }
+    .prev-g {
+      flex-shrink: 0;
+      color: var(--muted);
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .prev-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .prev-copy {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 10px;
+      background: #2c2c2e;
+      color: var(--green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .prev-copy svg { width: 16px; height: 16px; display: block; pointer-events: none; }
+    .prev-copy:active { background: #3a3a3c; }
+    .prev-add {
+      flex-shrink: 0;
+      min-width: 56px;
+      height: 32px;
+      border: none;
+      border-radius: 10px;
+      background: var(--green);
+      color: #041208;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 0 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .prev-add:active { background: var(--green-press); }
+    .prev-list.editing .prev-add,
+    .prev-list.editing .prev-copy { display: none; }
+    .prev-del {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 50%;
+      background: var(--danger);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      touch-action: manipulation;
+    }
+    .prev-list.editing .prev-del { display: inline-flex; }
+    .prev-empty {
+      padding: 18px 16px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .version-label {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted-2);
+    }
+
+    /* Action sheet */
+    .action-sheet {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      transform: translateY(120%);
+      transition: transform 0.25s ease;
+      pointer-events: none;
+    }
+    .action-sheet.open { transform: translateY(0); pointer-events: auto; }
+    .action-group {
+      background: #2c2c2e;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .action-item {
+      display: block;
+      width: 100%;
+      min-height: 56px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 400;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .action-item + .action-item { border-top: 1px solid #3a3a3c; }
+    .action-item:active { background: #3a3a3c; }
+    .action-item.danger { color: var(--danger); }
+    .action-item.cancel { font-weight: 600; background: #2c2c2e; border-radius: 14px; }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(12px);
+      background: #2c2c2e;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 12px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      max-width: calc(100% - 40px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hint {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 8px 4px 0;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <section id="screen-today" class="screen active">
+      <header class="header">
+        <div class="header-side">
+          <button class="icon-btn" id="btn-open-stats" type="button" aria-label="Stats">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19V11"/>
+              <path d="M10 19V5"/>
+              <path d="M16 19v-7"/>
+              <path d="M22 19V8"/>
+            </svg>
+          </button>
+        </div>
+        <h1>Today</h1>
+        <div class="header-side right">
+          <button class="icon-btn" id="btn-open-settings" type="button" aria-label="Settings">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.83 14.16a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.7.22l2.39-.96c.5.39 1.04.7 1.63.94l.36 2.54c.05.24.25.42.49.42h3.8c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.27.12.56.02.7-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+      <div class="ring-wrap">
+        <div class="ring" aria-live="polite">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="ring-track" cx="100" cy="100" r="84"/>
+            <circle class="ring-arc" id="ring-arc" cx="100" cy="100" r="84"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-label" id="ring-label">
+              <span class="ring-now" id="ring-now">0g</span><span class="ring-goal" id="ring-goal"> / 136g</span>
+            </div>
+          </div>
+        </div>
+        <div class="last-updated" id="last-updated"></div>
+      </div>
+      <div class="today-log">
+        <button class="add-wide" id="btn-open-add" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          Add
+        </button>
+        <div class="pills" id="today-pills"></div>
+      </div>
+    </section>
+
+    <section id="screen-stats" class="screen">
+      <header class="header">
+        <div class="header-side">
+          <button class="text-btn" id="btn-stats-back" type="button">&lt; Today</button>
+        </div>
+        <h1>Stats</h1>
+        <div class="header-side right"></div>
+      </header>
+      <div class="stats-body">
+        <div class="week-nav">
+          <button class="icon-btn" id="btn-week-prev" type="button" aria-label="Previous week">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <h2 id="week-title">This week</h2>
+          <button class="icon-btn" id="btn-week-next" type="button" aria-label="Next week">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-label">Protein Average</div>
+          <div class="card-value" id="protein-avg">0.0 g</div>
+        </div>
+        <div class="card">
+          <div class="chart" id="week-chart"></div>
+        </div>
+        <div class="card week-list" id="week-list"></div>
+      </div>
+    </section>
+
+    <nav class="tabbar" id="tabbar">
+      <button class="tab active" id="tab-today" type="button" data-tab="today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"/>
+          <path d="M12 8v4l3 2"/>
+        </svg>
+        Today
+      </button>
+      <button class="tab" id="tab-stats" type="button" data-tab="stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="5" width="16" height="16" rx="2"/>
+          <path d="M8 3v4M16 3v4M4 11h16"/>
+        </svg>
+        Week
+      </button>
+    </nav>
+
+    <div class="sheet" id="sheet-add" aria-hidden="true">
+      <header class="sheet-header">
+        <div></div>
+        <h1>Add</h1>
+        <div class="header-side right">
+          <button class="text-btn" id="btn-close-add" type="button">close</button>
+        </div>
+      </header>
+      <div class="sheet-body">
+        <div id="form-add">
+          <div class="form-card">
+            <div class="form-row">
+              <label for="add-name">Name</label>
+              <input id="add-name" type="text" maxlength="80" placeholder="Food name" enterkeyhint="next" autocomplete="off" autocapitalize="sentences">
+              <button class="search-btn" id="btn-search-prev" type="button" aria-label="Filter previously used">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.5"/>
+                  <path d="M16.5 16.5L21 21"/>
+                </svg>
+              </button>
+            </div>
+            <div class="form-row">
+              <label for="add-protein">Protein (g)</label>
+              <input id="add-protein" type="text" inputmode="decimal" placeholder="" enterkeyhint="done" autocomplete="off">
+            </div>
+          </div>
+          <button class="primary-btn" id="btn-add" type="button">Add</button>
+        </div>
+        <div class="prev-head">
+          <h2>Previously used</h2>
+          <button class="prev-edit" id="btn-edit-prev" type="button">Edit</button>
+        </div>
+        <div class="prev-card prev-list" id="prev-list"></div>
+      </div>
+    </div>
+
+    <div class="sheet" id="sheet-edit" aria-hidden="true">
+      <header class="sheet-header">
+        <div></div>
+        <h1>Edit</h1>
+        <div class="header-side right">
+          <button class="text-btn" id="btn-close-edit" type="button">close</button>
+        </div>
+      </header>
+      <div class="sheet-body">
+        <div id="form-edit">
+          <div class="form-card">
+            <div class="form-row">
+              <label for="edit-name">Name</label>
+              <input id="edit-name" type="text" maxlength="80" placeholder="Food name" enterkeyhint="next" autocomplete="off">
+            </div>
+            <div class="form-row">
+              <label for="edit-protein">Protein (g)</label>
+              <input id="edit-protein" type="text" inputmode="decimal" placeholder="" enterkeyhint="done" autocomplete="off">
+            </div>
+          </div>
+          <button class="primary-btn" id="btn-save-edit" type="button">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet" id="sheet-settings" aria-hidden="true">
+      <header class="sheet-header">
+        <div></div>
+        <h1>Settings</h1>
+        <div class="header-side right">
+          <button class="text-btn" id="btn-close-settings" type="button">Done</button>
+        </div>
+      </header>
+      <div class="sheet-body">
+        <div id="form-settings">
+          <div class="form-card">
+            <div class="form-row">
+              <label for="set-goal">Daily goal (g)</label>
+              <input id="set-goal" type="text" inputmode="decimal" placeholder="136" enterkeyhint="done" autocomplete="off">
+            </div>
+          </div>
+          <button class="primary-btn" id="btn-save-goal" type="button">Save</button>
+          <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away.</p>
+          <p class="version-label">Version 1.2</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="action-overlay"></div>
+    <div class="action-sheet" id="action-sheet" role="dialog" aria-label="Entry actions">
+      <div class="action-group">
+        <button class="action-item" id="btn-action-edit" type="button">Edit</button>
+        <button class="action-item danger" id="btn-action-delete" type="button">Delete</button>
+      </div>
+      <button class="action-item cancel" id="btn-action-cancel" type="button">Cancel</button>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const STORAGE_KEY = 'protein-tracker-v1.2';
+    const STORAGE_KEY_V11 = 'protein-tracker-v1.1';
+    const STORAGE_KEY_V1 = 'protein-tracker-v1';
+    const RING_R = 84;
+    const RING_C = 2 * Math.PI * RING_R;
+    const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const TOAST_MS = 1500;
+
+    const state = {
+      version: '1.2',
+      goal: 136,
+      history: [],
+      days: {},
+      lastUpdated: null
+    };
+
+    let memoryFallback = null;
+    let storageOk = true;
+    let activeTab = 'today';
+    let weekOffset = 0;
+    let histEditMode = false;
+    let selectedEntryId = null;
+    let toastTimer = 0;
+    let agoTimer = 0;
+    let longPressTimer = 0;
+    let longPressFired = false;
+
+    const $ = function (id) { return document.getElementById(id); };
+
+    function uid() {
+      var id = Date.now().toString(36);
+      try {
+        if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+          var buf = new Uint8Array(6);
+          crypto.getRandomValues(buf);
+          for (var i = 0; i < buf.length; i++) id += (buf[i] + 256).toString(16).slice(1);
+          return id;
+        }
+      } catch (err) {}
+      return id + Math.random().toString(36).slice(2, 10);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
+    }
+
+    function localDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    }
+
+    function todayKey() {
+      return localDateKey(new Date());
+    }
+
+    function addDays(d, n) {
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    }
+
+    function startOfWeek(d) {
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      return addDays(d, diff);
+    }
+
+    function weekDates(offset) {
+      const mon = addDays(startOfWeek(new Date()), offset * 7);
+      const days = [];
+      for (let i = 0; i < 7; i++) days.push(addDays(mon, i));
+      return days;
+    }
+
+    function parseProtein(raw) {
+      if (raw == null) return NaN;
+      var s = String(raw).replace(/\u00a0/g, ' ').trim().replace(/\s+/g, '').replace(',', '.');
+      if (!s) return NaN;
+      var n = Number(s);
+      if (!isFinite(n) || n < 0 || n > 9999) return NaN;
+      return Math.round(n * 10) / 10;
+    }
+
+    function formatAmount(n) {
+      const v = Math.round(Number(n) * 10) / 10;
+      return Number.isInteger(v) ? String(v) : v.toFixed(1);
+    }
+
+    function formatG(n, tight) {
+      return tight ? formatAmount(n) + 'g' : formatAmount(n) + ' g';
+    }
+
+    function normalizeName(name) {
+      return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function displayName(name) {
+      return String(name || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function usageKey(name, protein) {
+      return normalizeName(name) + '|' + formatAmount(protein);
+    }
+
+    function dayTotal(key) {
+      const day = state.days[key];
+      if (!day || !day.entries || !day.entries.length) return 0;
+      return day.entries.reduce(function (sum, e) { return sum + (Number(e.protein) || 0); }, 0);
+    }
+
+    function todayEntries() {
+      const day = state.days[todayKey()];
+      return (day && day.entries) ? day.entries : [];
+    }
+
+    function ensureToday() {
+      const key = todayKey();
+      if (!state.days[key]) state.days[key] = { entries: [] };
+      return state.days[key];
+    }
+
+    function defaultState() {
+      return {
+        version: '1.2',
+        goal: 136,
+        history: [],
+        days: {},
+        lastUpdated: null
+      };
+    }
+
+    function buildHistoryFromDays(days) {
+      const map = {};
+      Object.keys(days || {}).forEach(function (key) {
+        const entries = (days[key] && days[key].entries) ? days[key].entries : [];
+        entries.forEach(function (e) {
+          if (!e || !String(e.name || '').trim()) return;
+          const protein = parseProtein(e.protein);
+          if (!isFinite(protein)) return;
+          const k = usageKey(e.name, protein);
+          if (!map[k]) {
+            map[k] = {
+              id: uid(),
+              name: displayName(e.name),
+              protein: protein,
+              count: 0,
+              lastUsed: 0
+            };
+          }
+          map[k].count += 1;
+          const t = Number(e.createdAt) || 0;
+          if (t >= map[k].lastUsed) {
+            map[k].lastUsed = t;
+            map[k].name = displayName(e.name);
+          }
+        });
+      });
+      return Object.keys(map).map(function (k) { return map[k]; });
+    }
+
+    function migrateFromV1(raw) {
+      const next = {
+        version: '1.2',
+        goal: (typeof raw.goal === 'number' && raw.goal > 0) ? raw.goal : 136,
+        days: (raw.days && typeof raw.days === 'object') ? raw.days : {},
+        history: buildHistoryFromDays(raw.days),
+        lastUpdated: raw.lastUpdated || null
+      };
+      return next;
+    }
+
+    function applyState(next) {
+      state.version = '1.2';
+      state.goal = typeof next.goal === 'number' && next.goal > 0 ? next.goal : 136;
+      state.days = (next.days && typeof next.days === 'object') ? next.days : {};
+      if (Array.isArray(next.history)) {
+        state.history = next.history;
+      } else {
+        state.history = buildHistoryFromDays(state.days);
+      }
+      state.lastUpdated = next.lastUpdated || null;
+    }
+
+    function memoryClone(obj) {
+      try {
+        return JSON.parse(JSON.stringify(obj));
+      } catch (err) {
+        return obj;
+      }
+    }
+
+    function getLocalStorage() {
+      try {
+        return window.localStorage;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function readJson(key) {
+      try {
+        var ls = getLocalStorage();
+        if (!ls) {
+          storageOk = false;
+          return null;
+        }
+        var raw = ls.getItem(key);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (err) {
+        storageOk = false;
+        return null;
+      }
+    }
+
+    function loadState() {
+      try {
+        var current = readJson(STORAGE_KEY);
+        if (current) {
+          applyState(current);
+          return;
+        }
+        var v11 = readJson(STORAGE_KEY_V11);
+        if (v11) {
+          applyState(v11);
+          saveState();
+          return;
+        }
+        var v1 = readJson(STORAGE_KEY_V1);
+        if (v1) {
+          applyState(migrateFromV1(v1));
+          saveState();
+          return;
+        }
+        applyState(defaultState());
+        saveState();
+      } catch (err) {
+        storageOk = false;
+        if (memoryFallback) {
+          applyState(memoryFallback);
+        } else {
+          applyState(defaultState());
+          memoryFallback = memoryClone(state);
+        }
+      }
+    }
+
+    function saveState() {
+      state.lastUpdated = Date.now();
+      var snapshot = {
+        version: '1.2',
+        goal: state.goal,
+        history: state.history,
+        days: state.days,
+        lastUpdated: state.lastUpdated
+      };
+      try {
+        var ls = storageOk ? getLocalStorage() : null;
+        if (ls) {
+          ls.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+          return;
+        }
+        storageOk = false;
+        memoryFallback = snapshot;
+      } catch (err) {
+        storageOk = false;
+        memoryFallback = snapshot;
+      }
+    }
+
+    function rememberUsage(name, protein, at) {
+      const k = usageKey(name, protein);
+      let item = null;
+      for (let i = 0; i < state.history.length; i++) {
+        if (usageKey(state.history[i].name, state.history[i].protein) === k) {
+          item = state.history[i];
+          break;
+        }
+      }
+      if (!item) {
+        item = { id: uid(), name: displayName(name), protein: protein, count: 0, lastUsed: 0 };
+        state.history.push(item);
+      }
+      item.count += 1;
+      item.lastUsed = at || Date.now();
+      item.name = displayName(name);
+      item.protein = protein;
+    }
+
+    function formatAgo(ts) {
+      if (!ts) return '';
+      const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (s < 5) return 'Last updated: just now';
+      if (s < 60) return 'Last updated: ' + s + ' secs ago';
+      const m = Math.floor(s / 60);
+      if (m === 1) return 'Last updated: 1 min ago';
+      if (m < 60) return 'Last updated: ' + m + ' mins ago';
+      const h = Math.floor(m / 60);
+      if (h === 1) return 'Last updated: 1 hour ago';
+      if (h < 24) return 'Last updated: ' + h + ' hours ago';
+      const d = Math.floor(h / 24);
+      if (d === 1) return 'Last updated: 1 day ago';
+      return 'Last updated: ' + d + ' days ago';
+    }
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove('show'); }, TOAST_MS);
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      $('screen-today').classList.toggle('active', tab === 'today');
+      $('screen-stats').classList.toggle('active', tab === 'stats');
+      $('tab-today').classList.toggle('active', tab === 'today');
+      $('tab-stats').classList.toggle('active', tab === 'stats');
+      if (tab === 'stats') renderStats();
+    }
+
+    function openSheet(id) {
+      $(id).classList.add('open');
+      $(id).setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSheet(id) {
+      $(id).classList.remove('open');
+      $(id).setAttribute('aria-hidden', 'true');
+    }
+
+    function renderToday() {
+      const total = dayTotal(todayKey());
+      const goal = state.goal;
+      const pct = goal > 0 ? Math.max(0, Math.min(1, total / goal)) : 0;
+      const arc = $('ring-arc');
+      arc.style.strokeDasharray = String(RING_C);
+      arc.style.strokeDashoffset = String(RING_C * (1 - pct));
+      $('ring-now').textContent = formatG(total, true);
+      $('ring-goal').textContent = ' / ' + formatG(goal, true);
+      $('ring-label').classList.toggle('met', total >= goal && goal > 0);
+      $('last-updated').textContent = formatAgo(state.lastUpdated);
+
+      const entries = todayEntries();
+      const box = $('today-pills');
+      if (!entries.length) {
+        box.innerHTML = '<div class="pill-empty">Tap Add to log your first food</div>';
+        return;
+      }
+      box.innerHTML = entries.map(function (e) {
+        return '<button class="pill" type="button" data-id="' + escapeHtml(e.id) + '">' +
+          escapeHtml(e.name) + ' ' + formatG(e.protein, true) + '</button>';
+      }).join('');
+    }
+
+    function dayTitle(date) {
+      const key = localDateKey(date);
+      const today = new Date();
+      const yest = addDays(today, -1);
+      const datePart = String(date.getDate()).padStart(2, '0') + ' ' + MONTHS[date.getMonth()];
+      let name;
+      if (key === localDateKey(today)) name = 'Today';
+      else if (key === localDateKey(yest)) name = 'Yesterday';
+      else name = date.toLocaleDateString('en-GB', { weekday: 'long' });
+      return { name: name, datePart: datePart, key: key };
+    }
+
+    function weekAverage(dates) {
+      let sum = 0;
+      let count = 0;
+      dates.forEach(function (d) {
+        const key = localDateKey(d);
+        const day = state.days[key];
+        if (day && day.entries && day.entries.length) {
+          sum += dayTotal(key);
+          count += 1;
+        }
+      });
+      if (!count) return null;
+      return Math.round((sum / count) * 10) / 10;
+    }
+
+    function renderStats() {
+      const dates = weekDates(weekOffset);
+      const first = dates[0];
+      const last = dates[6];
+      const sameMonth = first.getMonth() === last.getMonth();
+      const range = sameMonth
+        ? first.getDate() + '–' + last.getDate() + ' ' + MONTHS[first.getMonth()]
+        : first.getDate() + ' ' + MONTHS[first.getMonth()].slice(0, 3) + ' – ' + last.getDate() + ' ' + MONTHS[last.getMonth()].slice(0, 3);
+      $('week-title').textContent = weekOffset === 0 ? 'This week · ' + range : range;
+      $('btn-week-next').disabled = weekOffset >= 0;
+
+      const avg = weekAverage(dates);
+      $('protein-avg').textContent = avg == null ? '0.0 g' : avg.toFixed(1) + ' g';
+
+      const totals = dates.map(function (d) { return dayTotal(localDateKey(d)); });
+      const scale = Math.max(state.goal, Math.max.apply(null, totals.concat([0])), 1);
+      $('week-chart').innerHTML = dates.map(function (d, i) {
+        const v = totals[i];
+        const h = v <= 0 ? 0 : Math.max(6, Math.round((v / scale) * 100));
+        const barClass = v <= 0 ? 'chart-bar zero' : 'chart-bar';
+        const height = v <= 0 ? '4px' : h + '%';
+        return '<div class="chart-col">' +
+          '<div class="chart-val">' + formatAmount(v) + '</div>' +
+          '<div class="chart-track"><div class="' + barClass + '" style="height:' + height + '"></div></div>' +
+          '<div class="chart-day">' + DAY_SHORT[i] + '</div></div>';
+      }).join('');
+
+      const rows = dates.map(function (d, i) {
+        const info = dayTitle(d);
+        const v = totals[i];
+        const met = v >= state.goal && state.goal > 0;
+        return '<div class="week-row' + (met ? ' met' : '') + '">' +
+          '<div class="week-row-left">' + escapeHtml(info.name) +
+          ' <span class="slash">/</span> ' + escapeHtml(info.datePart) + '</div>' +
+          '<div class="week-row-val">' + formatAmount(v) + '</div></div>';
+      }).join('');
+      const avgText = avg == null ? '0.0 g' : avg.toFixed(1) + ' g';
+      $('week-list').innerHTML = rows +
+        '<div class="week-avg">Full day average: <strong>' + avgText + '</strong></div>';
+    }
+
+    function sortedHistory() {
+      return state.history.slice().sort(function (a, b) {
+        if (b.count !== a.count) return b.count - a.count;
+        return (b.lastUsed || 0) - (a.lastUsed || 0);
+      });
+    }
+
+    function historyFilter() {
+      const q = normalizeName($('add-name').value || '');
+      const items = sortedHistory();
+      if (!q) return items;
+      return items.filter(function (h) {
+        return normalizeName(h.name).indexOf(q) !== -1;
+      });
+    }
+
+    function renderHistory() {
+      const list = $('prev-list');
+      const items = historyFilter();
+      const hasAny = state.history.length > 0;
+      list.classList.toggle('editing', histEditMode);
+      const editBtn = $('btn-edit-prev');
+      editBtn.textContent = histEditMode ? 'Done' : 'Edit';
+      editBtn.style.visibility = hasAny ? 'visible' : 'hidden';
+      if (!items.length) {
+        const q = ($('add-name').value || '').trim();
+        list.innerHTML = '<div class="prev-empty">' +
+          (q ? 'No matches for “' + escapeHtml(q) + '”' :
+            'Foods you add will appear here') +
+          '</div>';
+        return;
+      }
+      list.innerHTML = items.map(function (h) {
+        return '<div class="prev-row" data-id="' + escapeHtml(h.id) + '">' +
+          '<button class="prev-del" type="button" data-del="' + escapeHtml(h.id) + '" aria-label="Remove">−</button>' +
+          '<span class="prev-name">' + escapeHtml(h.name) + '</span>' +
+          '<span class="prev-g">' + formatG(h.protein, false) + '</span>' +
+          '<div class="prev-actions">' +
+          '<button class="prev-copy" type="button" data-copy="' + escapeHtml(h.id) + '" aria-label="Copy to form">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg></button>' +
+          '<button class="prev-add" type="button" data-add="' + escapeHtml(h.id) + '">Add</button>' +
+          '</div></div>';
+      }).join('');
+    }
+
+    function resetAddForm() {
+      $('add-name').value = '';
+      $('add-protein').value = '';
+      histEditMode = false;
+      renderHistory();
+    }
+
+    function openAdd() {
+      resetAddForm();
+      openSheet('sheet-add');
+      setTimeout(function () { $('add-name').focus(); }, 280);
+    }
+
+    function closeAdd() {
+      closeSheet('sheet-add');
+      const el = $('toast');
+      el.classList.remove('show');
+      clearTimeout(toastTimer);
+    }
+
+    function addEntry(name, protein) {
+      const trimmed = (name || '').trim();
+      if (!trimmed) return false;
+      if (!isFinite(protein) || protein < 0) return false;
+      const now = Date.now();
+      const day = ensureToday();
+      day.entries.push({
+        id: uid(),
+        name: trimmed,
+        protein: protein,
+        createdAt: now
+      });
+      rememberUsage(trimmed, protein, now);
+      saveState();
+      renderToday();
+      renderHistory();
+      if (activeTab === 'stats') renderStats();
+      return true;
+    }
+
+    function findEntry(id) {
+      const entries = todayEntries();
+      for (let i = 0; i < entries.length; i++) {
+        if (entries[i].id === id) return entries[i];
+      }
+      return null;
+    }
+
+    function openActionSheet(id) {
+      selectedEntryId = id;
+      $('action-overlay').classList.add('open');
+      $('action-sheet').classList.add('open');
+    }
+
+    function closeActionSheet() {
+      $('action-overlay').classList.remove('open');
+      $('action-sheet').classList.remove('open');
+    }
+
+    function openEdit() {
+      const entry = findEntry(selectedEntryId);
+      if (!entry) return;
+      closeActionSheet();
+      $('edit-name').value = entry.name;
+      $('edit-protein').value = formatAmount(entry.protein);
+      openSheet('sheet-edit');
+      setTimeout(function () { $('edit-name').focus(); }, 280);
+    }
+
+    function deleteSelected() {
+      const id = selectedEntryId;
+      closeActionSheet();
+      const day = state.days[todayKey()];
+      if (!day) return;
+      day.entries = day.entries.filter(function (e) { return e.id !== id; });
+      if (!day.entries.length) delete state.days[todayKey()];
+      selectedEntryId = null;
+      saveState();
+      renderToday();
+    }
+
+    function saveEdit(ev) {
+      if (ev) ev.preventDefault();
+      const entry = findEntry(selectedEntryId);
+      if (!entry) return;
+      const name = $('edit-name').value.trim();
+      const protein = parseProtein($('edit-protein').value);
+      if (!name || !isFinite(protein)) return;
+      entry.name = name;
+      entry.protein = protein;
+      saveState();
+      closeSheet('sheet-edit');
+      selectedEntryId = null;
+      renderToday();
+    }
+
+    function submitAdd(ev) {
+      if (ev) ev.preventDefault();
+      var name = $('add-name').value.trim();
+      var protein = parseProtein($('add-protein').value);
+      if (!name || !isFinite(protein)) {
+        if (!name) $('add-name').focus();
+        else $('add-protein').focus();
+        return;
+      }
+      addEntry(name, protein);
+      $('add-name').value = '';
+      $('add-protein').value = '';
+      histEditMode = false;
+      renderHistory();
+      showToast("Added to today's list");
+    }
+
+    function addHistoryToToday(id) {
+      if (histEditMode) return;
+      const item = state.history.find(function (h) { return h.id === id; });
+      if (!item) return;
+      addEntry(item.name, item.protein);
+      showToast("Added to today's list");
+    }
+
+    function copyHistoryToForm(id) {
+      if (histEditMode) return;
+      var item = state.history.find(function (h) { return h.id === id; });
+      if (!item) return;
+      $('add-name').value = item.name;
+      $('add-protein').value = formatAmount(item.protein);
+      renderHistory();
+      var input = $('add-protein');
+      try {
+        if (input.scrollIntoView) input.scrollIntoView({ block: 'nearest' });
+      } catch (err) {}
+      input.focus();
+      try {
+        input.select();
+        if (input.setSelectionRange) input.setSelectionRange(0, input.value.length);
+      } catch (err2) {}
+    }
+
+    function removeHistory(id) {
+      state.history = state.history.filter(function (h) { return h.id !== id; });
+      if (!state.history.length) histEditMode = false;
+      saveState();
+      renderHistory();
+    }
+
+    function openSettings() {
+      $('set-goal').value = formatAmount(state.goal);
+      openSheet('sheet-settings');
+    }
+
+    function saveGoal(ev) {
+      if (ev) ev.preventDefault();
+      const n = parseProtein($('set-goal').value);
+      if (!isFinite(n) || n <= 0) {
+        $('set-goal').focus();
+        return;
+      }
+      state.goal = n;
+      saveState();
+      renderToday();
+      if (activeTab === 'stats') renderStats();
+      closeSheet('sheet-settings');
+    }
+
+    function bind() {
+      $('tab-today').addEventListener('click', function () {
+        weekOffset = 0;
+        setTab('today');
+      });
+      $('tab-stats').addEventListener('click', function () {
+        setTab('stats');
+      });
+      $('btn-open-stats').addEventListener('click', function () {
+        setTab('stats');
+      });
+      $('btn-stats-back').addEventListener('click', function () {
+        weekOffset = 0;
+        setTab('today');
+      });
+      $('btn-week-prev').addEventListener('click', function () {
+        weekOffset -= 1;
+        renderStats();
+      });
+      $('btn-week-next').addEventListener('click', function () {
+        if (weekOffset >= 0) return;
+        weekOffset += 1;
+        renderStats();
+      });
+
+      $('btn-open-add').addEventListener('click', openAdd);
+      $('btn-close-add').addEventListener('click', closeAdd);
+      $('btn-add').addEventListener('click', submitAdd);
+      $('add-name').addEventListener('input', renderHistory);
+      $('add-name').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        $('add-protein').focus();
+      });
+      $('add-protein').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        submitAdd(ev);
+      });
+      $('btn-search-prev').addEventListener('click', function () {
+        $('add-name').focus();
+        renderHistory();
+      });
+      $('btn-edit-prev').addEventListener('click', function () {
+        if (!state.history.length) return;
+        histEditMode = !histEditMode;
+        renderHistory();
+      });
+      $('prev-list').addEventListener('click', function (ev) {
+        const del = ev.target.closest('[data-del]');
+        if (del) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          removeHistory(del.getAttribute('data-del'));
+          return;
+        }
+        const add = ev.target.closest('[data-add]');
+        if (add) {
+          ev.preventDefault();
+          addHistoryToToday(add.getAttribute('data-add'));
+          return;
+        }
+        const copy = ev.target.closest('[data-copy]');
+        if (copy) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          copyHistoryToForm(copy.getAttribute('data-copy'));
+        }
+      });
+      $('prev-list').addEventListener('pointerdown', function (ev) {
+        if (histEditMode) return;
+        if (ev.target.closest('[data-add], [data-copy], [data-del]')) return;
+        var row = ev.target.closest('.prev-row');
+        if (!row) return;
+        longPressFired = false;
+        clearTimeout(longPressTimer);
+        longPressTimer = setTimeout(function () {
+          longPressFired = true;
+          histEditMode = true;
+          renderHistory();
+        }, 550);
+      });
+      function cancelLongPress() {
+        clearTimeout(longPressTimer);
+      }
+      $('prev-list').addEventListener('pointerup', cancelLongPress);
+      $('prev-list').addEventListener('pointercancel', cancelLongPress);
+      $('prev-list').addEventListener('pointermove', function (ev) {
+        if (ev.buttons && (Math.abs(ev.movementX) + Math.abs(ev.movementY) > 8)) cancelLongPress();
+      });
+      $('prev-list').addEventListener('contextmenu', function (ev) {
+        if (ev.target.closest('.prev-row')) ev.preventDefault();
+      });
+
+      $('today-pills').addEventListener('click', function (ev) {
+        const pill = ev.target.closest('.pill');
+        if (pill && pill.getAttribute('data-id')) openActionSheet(pill.getAttribute('data-id'));
+      });
+      $('action-overlay').addEventListener('click', closeActionSheet);
+      $('btn-action-cancel').addEventListener('click', closeActionSheet);
+      $('btn-action-edit').addEventListener('click', openEdit);
+      $('btn-action-delete').addEventListener('click', deleteSelected);
+      $('btn-close-edit').addEventListener('click', function () {
+        closeSheet('sheet-edit');
+        selectedEntryId = null;
+      });
+      $('btn-save-edit').addEventListener('click', saveEdit);
+      $('edit-name').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        $('edit-protein').focus();
+      });
+      $('edit-protein').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        saveEdit(ev);
+      });
+
+      $('btn-open-settings').addEventListener('click', openSettings);
+      $('btn-close-settings').addEventListener('click', function () {
+        closeSheet('sheet-settings');
+      });
+      $('btn-save-goal').addEventListener('click', saveGoal);
+      $('set-goal').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        saveGoal(ev);
+      });
+
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Escape') return;
+        if ($('action-sheet').classList.contains('open')) { closeActionSheet(); return; }
+        if ($('sheet-edit').classList.contains('open')) { closeSheet('sheet-edit'); return; }
+        if ($('sheet-add').classList.contains('open')) { closeAdd(); return; }
+        if ($('sheet-settings').classList.contains('open')) { closeSheet('sheet-settings'); }
+      });
+    }
+
+    function init() {
+      try {
+        var arc = $('ring-arc');
+        arc.style.strokeDasharray = String(RING_C);
+        arc.style.strokeDashoffset = String(RING_C);
+        loadState();
+        bind();
+        renderToday();
+        renderStats();
+        agoTimer = setInterval(function () {
+          if (activeTab === 'today') {
+            $('last-updated').textContent = formatAgo(state.lastUpdated);
+          }
+        }, 1000);
+      } catch (err) {
+        try { loadState(); renderToday(); } catch (e2) {}
+      }
+    }
+
+    init();
+  })();
+  </script>
+
+  <script>
+  (function () {
+    var VERSION_KEY = 'protein-tracker-app-version';
+    function checkVersion() {
+      fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.version) return;
+          var prev = null;
+          try { prev = localStorage.getItem(VERSION_KEY); } catch (e) {}
+          if (prev && prev !== d.version) {
+            try { localStorage.setItem(VERSION_KEY, d.version); } catch (e2) {}
+            location.reload();
+            return;
+          }
+          if (!prev) {
+            try { localStorage.setItem(VERSION_KEY, d.version); } catch (e3) {}
+          }
+        })
+        .catch(function () {});
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
+    checkVersion();
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') checkVersion();
+    });
+  })();
+  </script>
+</body>
+</html>
