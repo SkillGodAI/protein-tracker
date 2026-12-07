@@ -8,11 +8,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Proty">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.6">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.6">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.6">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.6">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.6">
   <title>Proty</title>
   <style>
     :root {
@@ -253,43 +253,53 @@
     }
     .swipe-row {
       position: relative;
-      overflow: hidden;
-      border-radius: 18px;
+      overflow: visible;
+      background: transparent;
+      border-radius: 0;
       flex-shrink: 0;
       touch-action: pan-y;
     }
-    .swipe-back {
+    .swipe-row.swipe-collapsing {
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .swipe-action {
       position: absolute;
       inset: 0;
-      background: var(--danger);
+      z-index: 0;
+      background: transparent;
       display: flex;
       align-items: stretch;
       justify-content: flex-end;
+      pointer-events: none;
     }
     .swipe-delete {
-      width: 88px;
+      width: 0;
+      flex-shrink: 0;
+      height: 100%;
       border: none;
-      background: transparent;
+      border-radius: 999px;
+      background: var(--danger);
       color: #fff;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      font-size: 13px;
-      font-weight: 650;
+      padding: 0;
       cursor: pointer;
       touch-action: manipulation;
-      padding: 0;
+      pointer-events: auto;
+      overflow: hidden;
     }
-    .swipe-delete svg { width: 22px; height: 22px; display: block; pointer-events: none; }
+    .swipe-delete svg { width: 22px; height: 22px; display: block; pointer-events: none; flex-shrink: 0; }
+    .swipe-delete.animate { transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .swipe-front {
       position: relative;
       z-index: 1;
       background: var(--card);
       width: 100%;
+      border-radius: 18px;
     }
-    .swipe-front.animate { transition: transform 0.22s ease; }
+    .swipe-front.animate { transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .pill {
       display: flex;
       align-items: center;
@@ -375,9 +385,10 @@
     .stats-body {
       flex: 1;
       min-height: 0;
-      overflow-y: auto;
+      overflow: hidden;
       padding: 0 16px 8px;
-      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
     }
     .week-nav {
       display: flex;
@@ -415,13 +426,23 @@
       line-height: 1.15;
     }
 
+    .chart-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0;
+      padding: 16px 16px 14px;
+    }
     .chart {
+      flex: 1;
+      min-height: 0;
+      height: auto;
       display: flex;
       align-items: stretch;
       justify-content: space-between;
-      gap: 4px;
-      height: 132px;
-      padding: 2px 0 0;
+      gap: 6px;
+      padding: 8px 0 0;
     }
     .chart-col {
       flex: 1;
@@ -431,17 +452,18 @@
       min-width: 0;
     }
     .chart-val {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text);
-      height: 16px;
-      line-height: 16px;
-      margin-bottom: 4px;
+      height: 18px;
+      line-height: 18px;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
     }
     .chart-track {
       flex: 1;
       width: 100%;
-      max-width: 28px;
+      max-width: 36px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -449,56 +471,16 @@
     .chart-bar {
       width: 100%;
       background: var(--green);
-      border-radius: 6px 6px 3px 3px;
+      border-radius: 8px 8px 4px 4px;
       min-height: 0;
       transition: height 0.35s ease;
     }
     .chart-bar.zero { background: var(--card-elevated); min-height: 4px; }
     .chart-day {
-      margin-top: 8px;
-      font-size: 11px;
+      margin-top: 10px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--muted);
-    }
-
-    .week-list { padding: 2px 16px 0; }
-    .week-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--sep);
-    }
-    .week-list .week-row:last-of-type { border-bottom: none; }
-    .week-row-left {
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--text);
-      letter-spacing: -0.2px;
-      min-width: 0;
-    }
-    .week-row-left .slash { color: var(--muted); font-weight: 400; }
-    .week-row-val {
-      font-size: 17px;
-      font-weight: 650;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.3px;
-      color: var(--text);
-      flex-shrink: 0;
-    }
-    .week-row.met .week-row-val { color: var(--green); }
-    .week-avg {
-      border-top: 1px solid var(--sep);
-      margin-top: 2px;
-      padding: 10px 0 6px;
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--muted);
-    }
-    .week-avg strong {
-      color: var(--text);
-      font-weight: 650;
     }
 
     /* Sheets */
@@ -647,21 +629,21 @@
     }
     .prev-edit:active { opacity: 0.65; }
 
-    .prev-card {
+    .prev-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: none;
+      overflow: visible;
+    }
+    .prev-list .swipe-row {
+      background: transparent;
+      overflow: visible;
+    }
+    .prev-list .swipe-front {
       background: var(--card);
       border-radius: 16px;
-      overflow: hidden;
     }
-    .prev-card { overflow: hidden; }
-    .prev-swipe {
-      position: relative;
-      overflow: hidden;
-      border-bottom: 1px solid var(--sep);
-      touch-action: pan-y;
-    }
-    .prev-card .prev-swipe:last-child { border-bottom: none; }
-    .prev-swipe .swipe-back { border-radius: 0; }
-    .prev-swipe .swipe-front { background: var(--card); }
     .prev-row {
       display: flex;
       align-items: center;
@@ -747,6 +729,17 @@
       color: var(--muted);
       font-size: 15px;
       line-height: 1.4;
+    }
+    .haptic-switch {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 32px;
+      height: 32px;
+      margin: 0;
+      opacity: 0.01;
+      z-index: 0;
+      overflow: hidden;
     }
     .app-about-name {
       margin-top: 28px;
@@ -980,10 +973,9 @@
           <div class="card-label">Protein Average</div>
           <div class="card-value" id="protein-avg">0.0 g</div>
         </div>
-        <div class="card">
+        <div class="card chart-card">
           <div class="chart" id="week-chart"></div>
         </div>
-        <div class="card week-list" id="week-list"></div>
       </div>
     </section>
 
@@ -1035,7 +1027,7 @@
         <div class="prev-head">
           <h2>Previously used</h2>
         </div>
-        <div class="prev-card prev-list" id="prev-list"></div>
+        <div class="prev-list" id="prev-list"></div>
       </div>
     </div>
 
@@ -1119,7 +1111,7 @@
           <button class="primary-btn" id="btn-save-goal" type="button">Save</button>
           <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away.</p>
           <p class="app-about-name">Proty</p>
-          <p class="version-label">Version 1.5</p>
+          <p class="version-label">Version 1.6</p>
         </div>
       </div>
     </div>
@@ -1145,6 +1137,9 @@
       <div class="added-title">Added to today's list</div>
       <div class="added-item" id="added-item"></div>
     </div>
+    <label id="haptic-label" class="haptic-switch" aria-hidden="true">
+      <input id="haptic-switch" type="checkbox" switch>
+    </label>
   </div>
 
   <script>
@@ -1161,11 +1156,12 @@
     const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     const POPUP_MS = 1400;
-    const SWIPE_BTN = 88;
+    const SWIPE_BTN = 72;
+    const SWIPE_GAP = 8;
     const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
     const state = {
-      version: '1.5',
+      version: '1.6',
       goal: 136,
       history: [],
       days: {},
@@ -1279,7 +1275,7 @@
 
     function defaultState() {
       return {
-        version: '1.5',
+        version: '1.6',
         goal: 136,
         history: [],
         days: {},
@@ -1318,7 +1314,7 @@
 
     function migrateFromV1(raw) {
       const next = {
-        version: '1.5',
+        version: '1.6',
         goal: (typeof raw.goal === 'number' && raw.goal > 0) ? raw.goal : 136,
         days: (raw.days && typeof raw.days === 'object') ? raw.days : {},
         history: buildHistoryFromDays(raw.days),
@@ -1328,7 +1324,7 @@
     }
 
     function applyState(next) {
-      state.version = '1.5';
+      state.version = '1.6';
       state.goal = typeof next.goal === 'number' && next.goal > 0 ? next.goal : 136;
       state.days = (next.days && typeof next.days === 'object') ? next.days : {};
       if (Array.isArray(next.history)) {
@@ -1418,7 +1414,7 @@
     function saveState() {
       state.lastUpdated = Date.now();
       var snapshot = {
-        version: '1.5',
+        version: '1.6',
         goal: state.goal,
         history: state.history,
         days: state.days,
@@ -1536,8 +1532,8 @@
       }
       box.innerHTML = entries.map(function (e) {
         return '<div class="swipe-row" data-kind="today" data-id="' + escapeHtml(e.id) + '">' +
-          '<div class="swipe-back"><button class="swipe-delete" type="button" data-del-today="' + escapeHtml(e.id) + '">' +
-          TRASH_SVG + '<span>Delete</span></button></div>' +
+          '<div class="swipe-action"><button class="swipe-delete" type="button" data-del-today="' + escapeHtml(e.id) + '" aria-label="Delete">' +
+          TRASH_SVG + '</button></div>' +
           '<div class="swipe-front pill">' +
           '<span class="pill-name">' + escapeHtml(e.name) + '</span>' +
           '<span class="pill-g">' + formatG(e.protein, false) + '</span>' +
@@ -1598,19 +1594,6 @@
           '<div class="chart-track"><div class="' + barClass + '" style="height:' + height + '"></div></div>' +
           '<div class="chart-day">' + DAY_SHORT[i] + '</div></div>';
       }).join('');
-
-      const rows = dates.map(function (d, i) {
-        const info = dayTitle(d);
-        const v = totals[i];
-        const met = v >= state.goal && state.goal > 0;
-        return '<div class="week-row' + (met ? ' met' : '') + '">' +
-          '<div class="week-row-left">' + escapeHtml(info.name) +
-          ' <span class="slash">/</span> ' + escapeHtml(info.datePart) + '</div>' +
-          '<div class="week-row-val">' + formatAmount(v) + '</div></div>';
-      }).join('');
-      const avgText = avg == null ? '0.0 g' : avg.toFixed(1) + ' g';
-      $('week-list').innerHTML = rows +
-        '<div class="week-avg">Full day average: <strong>' + avgText + '</strong></div>';
     }
 
     function sortedHistory() {
@@ -1642,9 +1625,9 @@
         return;
       }
       list.innerHTML = items.map(function (h) {
-        return '<div class="swipe-row prev-swipe" data-kind="prev" data-id="' + escapeHtml(h.id) + '">' +
-          '<div class="swipe-back"><button class="swipe-delete" type="button" data-del-prev="' + escapeHtml(h.id) + '">' +
-          TRASH_SVG + '<span>Delete</span></button></div>' +
+        return '<div class="swipe-row" data-kind="prev" data-id="' + escapeHtml(h.id) + '">' +
+          '<div class="swipe-action"><button class="swipe-delete" type="button" data-del-prev="' + escapeHtml(h.id) + '" aria-label="Delete">' +
+          TRASH_SVG + '</button></div>' +
           '<div class="swipe-front prev-row">' +
           '<span class="prev-name">' + escapeHtml(h.name) + '</span>' +
           '<span class="prev-g">' + formatG(h.protein, false) + '</span>' +
@@ -1845,48 +1828,109 @@
       moved: false
     };
 
+    function hapticTick() {
+      try {
+        var label = $('haptic-label');
+        if (label) label.click();
+      } catch (err) {}
+      try {
+        if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(10);
+      } catch (err2) {}
+    }
+
     function frontTX(front) {
       var t = front && front.style.transform;
       var m = t && /translateX\((-?[\d.]+)px\)/.exec(t);
       return m ? parseFloat(m[1]) : 0;
     }
 
-    function setFrontTX(front, x, animate) {
-      if (!front) return;
-      if (animate) front.classList.add('animate');
-      else front.classList.remove('animate');
-      front.style.transform = 'translateX(' + x + 'px)';
+    function rowWidth(row) {
+      return (row && row.getBoundingClientRect().width) || 1;
+    }
+
+    function applySwipeVisual(row, x, animate) {
+      if (!row) return;
+      var front = row.querySelector('.swipe-front');
+      var btn = row.querySelector('.swipe-delete');
+      var width = rowWidth(row);
+      var tx = x;
+      var pillW = 0;
+      if (row._armed) {
+        tx = -width;
+        pillW = width;
+      } else if (tx > 0) {
+        tx = tx * 0.18;
+        pillW = 0;
+      } else {
+        pillW = Math.max(0, -tx - SWIPE_GAP);
+      }
+      if (front) {
+        if (animate) front.classList.add('animate');
+        else front.classList.remove('animate');
+        front.style.transform = 'translateX(' + tx + 'px)';
+      }
+      if (btn) {
+        if (animate) btn.classList.add('animate');
+        else btn.classList.remove('animate');
+        btn.style.width = pillW + 'px';
+      }
+      row.classList.toggle('swipe-revealed', pillW > 1);
+    }
+
+    function setArmed(row, armed) {
+      armed = !!armed;
+      if (!!row._armed === armed) return;
+      row._armed = armed;
+      row.classList.toggle('swipe-armed', armed);
+      hapticTick();
     }
 
     function closeOpenSwipe(animate) {
       if (!openSwipeRow) return;
-      var front = openSwipeRow.querySelector('.swipe-front');
-      setFrontTX(front, 0, animate !== false);
-      openSwipeRow.classList.remove('swipe-open');
+      var row = openSwipeRow;
+      row._armed = false;
+      row.classList.remove('swipe-open', 'swipe-armed', 'swipe-revealed');
+      applySwipeVisual(row, 0, animate !== false);
       openSwipeRow = null;
     }
 
     function snapOpenSwipe(row) {
       if (openSwipeRow && openSwipeRow !== row) closeOpenSwipe(true);
-      var front = row.querySelector('.swipe-front');
-      setFrontTX(front, -SWIPE_BTN, true);
+      row._armed = false;
+      row.classList.remove('swipe-armed');
       row.classList.add('swipe-open');
+      applySwipeVisual(row, -(SWIPE_BTN + SWIPE_GAP), true);
       openSwipeRow = row;
     }
 
     function finishSwipeDelete(row) {
+      if (!row) return;
       var id = row.getAttribute('data-id');
       var kind = row.getAttribute('data-kind');
-      var front = row.querySelector('.swipe-front');
-      if (front) {
-        front.classList.add('animate');
-        front.style.transform = 'translateX(-110%)';
+      if (!row._armed) {
+        row._armed = true;
+        row.classList.add('swipe-armed');
+        applySwipeVisual(row, -rowWidth(row), true);
+        hapticTick();
       }
       openSwipeRow = null;
+      var h = row.getBoundingClientRect().height;
+      row.classList.add('swipe-collapsing');
+      row.style.height = h + 'px';
+      row.style.overflow = 'hidden';
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          row.style.transition = 'height 0.22s ease, margin 0.22s ease, opacity 0.2s ease, padding 0.22s ease';
+          row.style.height = '0px';
+          row.style.marginTop = '0px';
+          row.style.marginBottom = '0px';
+          row.style.opacity = '0';
+        });
+      });
       setTimeout(function () {
         if (kind === 'today') deleteEntryById(id);
         else if (kind === 'prev') removeHistory(id);
-      }, 180);
+      }, 240);
     }
 
     function swipeIgnoreTarget(target) {
@@ -1905,7 +1949,7 @@
       swipe.front = row.querySelector('.swipe-front');
       swipe.startX = ev.clientX;
       swipe.startY = ev.clientY;
-      swipe.startTX = frontTX(swipe.front);
+      swipe.startTX = row._armed ? -rowWidth(row) : frontTX(swipe.front);
       swipe.axis = null;
       swipe.lastX = ev.clientX;
       swipe.lastT = ev.timeStamp;
@@ -1936,11 +1980,22 @@
         var dt = b.t - a.t;
         swipe.vx = dt ? (b.x - a.x) / dt : 0;
       }
+      var row = swipe.row;
+      var width = rowWidth(row);
       var x = swipe.startTX + dx;
-      if (x > 0) x = x * 0.12;
-      var min = -(swipe.row.getBoundingClientRect().width || 300);
-      if (x < min) x = min;
-      setFrontTX(swipe.front, x, false);
+      if (x < -width) x = -width;
+      if (!row._armed && x <= -width * 0.6) {
+        setArmed(row, true);
+        applySwipeVisual(row, -width, true);
+        return;
+      }
+      if (row._armed && x > -width * 0.5) {
+        setArmed(row, false);
+        applySwipeVisual(row, x, true);
+        return;
+      }
+      if (row._armed) return;
+      applySwipeVisual(row, x, false);
     }
 
     function resetSwipePointer() {
@@ -1955,8 +2010,8 @@
       if (swipe.pointerId !== ev.pointerId || !swipe.row) return;
       var row = swipe.row;
       var front = swipe.front;
-      var width = row.getBoundingClientRect().width || 1;
-      var x = frontTX(front);
+      var width = rowWidth(row);
+      var x = row._armed ? -width : frontTX(front);
       var axis = swipe.axis;
       var moved = swipe.moved;
       var vx = swipe.vx;
@@ -1975,17 +2030,18 @@
       row._suppressTap = true;
       setTimeout(function () { row._suppressTap = false; }, 80);
 
-      var pastFull = x <= -width * 0.6 || (vx < -1.2 && x <= -width * 0.2);
+      var pastFull = row._armed || x <= -width * 0.6 || (vx < -1.2 && x <= -width * 0.2);
       if (pastFull && x < 0) {
         finishSwipeDelete(row);
         return;
       }
-      if (x <= -width * 0.3 || x <= -SWIPE_BTN * 0.85) {
+      if (x <= -width * 0.3 || x <= -(SWIPE_BTN + SWIPE_GAP) * 0.85) {
         snapOpenSwipe(row);
         return;
       }
-      setFrontTX(front, 0, true);
-      row.classList.remove('swipe-open');
+      row._armed = false;
+      row.classList.remove('swipe-open', 'swipe-armed', 'swipe-revealed');
+      applySwipeVisual(row, 0, true);
       if (openSwipeRow === row) openSwipeRow = null;
     }
 
@@ -2117,7 +2173,9 @@
         if (del) {
           ev.preventDefault();
           ev.stopPropagation();
-          removeHistory(del.getAttribute('data-del-prev'));
+          var prow = del.closest('.swipe-row');
+          if (prow) finishSwipeDelete(prow);
+          else removeHistory(del.getAttribute('data-del-prev'));
           return;
         }
         var add = ev.target.closest('[data-add]');
@@ -2139,7 +2197,9 @@
         if (del) {
           ev.preventDefault();
           ev.stopPropagation();
-          deleteEntryById(del.getAttribute('data-del-today'));
+          var trow = del.closest('.swipe-row');
+          if (trow) finishSwipeDelete(trow);
+          else deleteEntryById(del.getAttribute('data-del-today'));
           return;
         }
         var row = ev.target.closest('.swipe-row');

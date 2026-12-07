@@ -1,5 +1,5 @@
 /* Protein tracker service worker — network-first for the app shell so updates show on next open. */
-var CACHE = 'protein-1.5';
+var CACHE = 'protein-1.6';
 var SHELL = [
   './',
   './index.html',
@@ -33,7 +33,7 @@ function isNetworkFirst(request) {
   var url = new URL(request.url);
   var path = url.pathname;
   var name = path.split('/').pop();
-  if (name === '' || name === 'index.html' || name === 'version.json') return true;
+  if (name === '' || name === 'index.html' || name === 'version.json' || name === 'manifest.webmanifest') return true;
   return false;
 }
 
