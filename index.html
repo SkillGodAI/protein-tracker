@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Protein">
+  <meta name="apple-mobile-web-app-title" content="Proty">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <title>Protein Tracker 1.4</title>
+  <title>Proty</title>
   <style>
     :root {
       --bg: #000000;
@@ -748,8 +748,17 @@
       font-size: 15px;
       line-height: 1.4;
     }
-    .version-label {
+    .app-about-name {
       margin-top: 28px;
+      margin-bottom: 0;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      color: var(--text);
+    }
+    .version-label {
+      margin-top: 6px;
       text-align: center;
       font-size: 12px;
       color: var(--muted-2);
@@ -1109,6 +1118,7 @@
           </div>
           <button class="primary-btn" id="btn-save-goal" type="button">Save</button>
           <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away.</p>
+          <p class="app-about-name">Proty</p>
           <p class="version-label">Version 1.4</p>
         </div>
       </div>
