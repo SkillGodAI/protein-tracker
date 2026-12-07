@@ -1,63 +1,33 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Proty">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Proty">
   <defs>
-    <radialGradient id="cornerGlow" cx="14%" cy="86%" r="72%">
-      <stop offset="0%" stop-color="#3a5a2a" stop-opacity="0.52"/>
-      <stop offset="42%" stop-color="#3a5a2a" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#3a5a2a" stop-opacity="0"/>
+    <radialGradient id="glow" cx="0.1" cy="0.92" r="0.75">
+      <stop offset="0" stop-color="#3f5a2c" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#26331f" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#141516" stop-opacity="0"/>
     </radialGradient>
-    <filter id="glyphGlow" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="6.5" result="blur"/>
-      <feFlood flood-color="#7be05a" flood-opacity="0.42" result="tint"/>
-      <feComposite in="tint" in2="blur" operator="in" result="glow"/>
-      <feMerge>
-        <feMergeNode in="glow"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
+    <filter id="halo" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b"/>
+      <feColorMatrix in="b" type="matrix" values="0 0 0 0 0.64  0 0 0 0 0.94  0 0 0 0 0.4  0 0 0 0.4 0"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
-
-  <!-- Full-bleed square; iOS/Android apply their own mask. -->
-  <rect width="512" height="512" fill="#111315"/>
-  <rect width="512" height="512" fill="url(#cornerGlow)"/>
-
-  <!--
-    Glyph is centered in the maskable 80% safe area.
-    Overall width 292 (57% of the tile).
-    Fork: 4 tines (outer taller) joining a rounded U-head, long handle.
-    Plates sit at the neck, symmetric left/right.
-  -->
-  <g fill="#7be05a" filter="url(#glyphGlow)">
-    <!-- Outer plates: 31 x 128 (~6% x 25%), rx 10 -->
-    <rect x="110" y="172" width="31" height="128" rx="10"/>
-    <rect x="371" y="172" width="31" height="128" rx="10"/>
-    <!-- Inner plates: 51 x 205 (~10% x 40%), rx 14 -->
-    <rect x="151" y="133.5" width="51" height="205" rx="14"/>
-    <rect x="310" y="133.5" width="51" height="205" rx="14"/>
-
-    <!-- Fork, center x=256. Head 212–300, handle 243–269, bottom cap at y=448. -->
-    <path d="
-      M 243,236
-      L 243,435
-      A 13,13 0 0 0 269,435
-      L 269,236
-      C 284,236 300,222 300,200
-      L 300,79.5
-      A 9.5,9.5 0 0 0 281,79.5
-      L 281,200
-      A 3.5,3.5 0 0 1 274,200
-      L 274,95.25
-      A 7.25,7.25 0 0 0 259.5,95.25
-      L 259.5,200
-      A 3.5,3.5 0 0 1 252.5,200
-      L 252.5,95.25
-      A 7.25,7.25 0 0 0 238,95.25
-      L 238,200
-      A 3.5,3.5 0 0 1 231,200
-      L 231,79.5
-      A 9.5,9.5 0 0 0 212,79.5
-      L 212,200
-      C 212,222 228,236 243,236
-      Z"/>
+  <rect width="512" height="512" fill="#141516"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <g transform="scale(1.179724) translate(-34.75 -23.50)" fill="#A3F066" filter="url(#halo)">
+    <rect x="118.7" y="213.7" width="24.6" height="67.6" rx="9"/>
+    <rect x="154.7" y="187.7" width="31.6" height="117.6" rx="11"/>
+    <rect x="320.7" y="187.7" width="31.6" height="117.6" rx="11"/>
+    <rect x="362.7" y="212.7" width="24.6" height="67.6" rx="9"/>
+    <rect x="207.5" y="139" width="17.3" height="92" rx="8.65"/>
+    <rect x="282.4" y="139" width="17.3" height="92" rx="8.65"/>
+    <rect x="238" y="139.4" width="9.6" height="92" rx="4.8"/>
+    <rect x="259.6" y="139.4" width="9.6" height="92" rx="4.8"/>
+    <path d="M 207.2 215.6 L 207.2 229 C 207.2 246.5 227 258 239 265.5 L 237.2 340 L 237.2 352 C 237.2 360.5 245 364.9 253.6 364.9 C 262.2 364.9 270.0 360.5 270.0 352 L 270.0 340 L 268.2 265.5 C 280.2 258 300.0 246.5 300.0 229 L 300.0 215.6 Z"/>
+    <path d="M 224.8 211.6 A 4 4 0 0 0 228.8 215.6 L 224.8 215.6 Z"/>
+    <path d="M 282.4 211.6 A 4 4 0 0 1 278.4 215.6 L 282.4 215.6 Z"/>
+    <path d="M 238 211.6 A 4 4 0 0 1 234 215.6 L 238 215.6 Z"/>
+    <path d="M 269.2 211.6 A 4 4 0 0 0 273.2 215.6 L 269.2 215.6 Z"/>
+    <path d="M 247.6 211.6 A 4 4 0 0 0 251.6 215.6 L 247.6 215.6 Z"/>
+    <path d="M 259.6 211.6 A 4 4 0 0 1 255.6 215.6 L 259.6 215.6 Z"/>
   </g>
 </svg>
