@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <title>Protein Tracker 1.2</title>
+  <title>Protein Tracker 1.3</title>
   <style>
     :root {
       --bg: #000000;
@@ -185,10 +185,19 @@
       flex: 1;
       min-height: 0;
     }
-    .add-wide {
-      width: 100%;
+    .today-actions {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
       flex-shrink: 0;
+      margin-bottom: 8px;
+    }
+    .add-wide {
+      flex: 1;
+      width: auto;
+      min-width: 0;
       min-height: 60px;
+      height: 60px;
       border: none;
       border-radius: 18px;
       background: var(--green);
@@ -202,44 +211,124 @@
       letter-spacing: -0.2px;
       cursor: pointer;
       touch-action: manipulation;
-      margin-bottom: 8px;
     }
     .add-wide:active { background: var(--green-press); }
     .add-wide svg { width: 22px; height: 22px; display: block; }
+    .calc-btn {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 18px;
+      background: var(--card);
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .calc-btn:active { background: var(--card-elevated); }
+    .calc-btn svg { width: 28px; height: 28px; display: block; }
 
     .pills {
       flex: 1;
       min-width: 0;
       width: 100%;
       overflow-y: auto;
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
       gap: 8px;
       padding-bottom: 8px;
       -webkit-overflow-scrolling: touch;
     }
-    .pill {
-      background: var(--card);
-      border: none;
-      border-radius: 18px;
-      padding: 14px 18px;
-      min-height: 52px;
-      text-align: left;
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: -0.2px;
-      color: var(--text);
-      cursor: pointer;
-      touch-action: manipulation;
-      width: 100%;
-    }
-    .pill:active { background: var(--card-elevated); }
     .pill-empty {
       color: var(--muted);
       font-weight: 500;
       font-size: 15px;
       padding: 16px 8px;
     }
+    .swipe-row {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      flex-shrink: 0;
+      touch-action: pan-y;
+    }
+    .swipe-back {
+      position: absolute;
+      inset: 0;
+      background: var(--danger);
+      display: flex;
+      align-items: stretch;
+      justify-content: flex-end;
+    }
+    .swipe-delete {
+      width: 88px;
+      border: none;
+      background: transparent;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      touch-action: manipulation;
+      padding: 0;
+    }
+    .swipe-delete svg { width: 22px; height: 22px; display: block; pointer-events: none; }
+    .swipe-front {
+      position: relative;
+      z-index: 1;
+      background: var(--card);
+      width: 100%;
+    }
+    .swipe-front.animate { transition: transform 0.22s ease; }
+    .pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: none;
+      border-radius: 18px;
+      padding: 14px 18px;
+      min-height: 52px;
+      font-size: 16px;
+      letter-spacing: -0.2px;
+      color: var(--text);
+      background: var(--card);
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+    .pill:active { background: var(--card-elevated); }
+    .pill-name {
+      flex: 1;
+      min-width: 0;
+      font-weight: 600;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pill-g {
+      flex-shrink: 0;
+      color: var(--muted);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .calc-preview {
+      margin: 4px 0 16px;
+    }
+    .calc-preview .pill {
+      cursor: default;
+    }
+    .calc-preview .pill:active { background: var(--card); }
+    .calc-preview .pill-name.is-placeholder,
+    .calc-preview .pill-g.is-placeholder { color: var(--muted-2); font-weight: 500; }
 
     /* Tab bar */
     .tabbar {
@@ -557,6 +646,16 @@
       border-radius: 16px;
       overflow: hidden;
     }
+    .prev-card { overflow: hidden; }
+    .prev-swipe {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--sep);
+      touch-action: pan-y;
+    }
+    .prev-card .prev-swipe:last-child { border-bottom: none; }
+    .prev-swipe .swipe-back { border-radius: 0; }
+    .prev-swipe .swipe-front { background: var(--card); }
     .prev-row {
       display: flex;
       align-items: center;
@@ -564,9 +663,7 @@
       width: 100%;
       min-height: 52px;
       padding: 8px 12px 8px 16px;
-      border-bottom: 1px solid var(--sep);
     }
-    .prev-card .prev-row:last-child { border-bottom: none; }
     .prev-name {
       flex: 1;
       min-width: 0;
@@ -653,63 +750,120 @@
     }
 
     /* Action sheet */
-    .action-sheet {
+    .detail-pop {
       position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-      z-index: 50;
-      transform: translateY(120%);
-      transition: transform 0.25s ease;
-      pointer-events: none;
-    }
-    .action-sheet.open { transform: translateY(0); pointer-events: auto; }
-    .action-group {
+      left: 28px;
+      right: 28px;
+      top: 50%;
+      transform: translateY(-48%) scale(0.96);
       background: #2c2c2e;
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 8px;
+      border-radius: 20px;
+      padding: 22px 20px 16px;
+      z-index: 55;
+      opacity: 0;
+      pointer-events: none;
+      text-align: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
-    .action-item {
-      display: block;
-      width: 100%;
-      min-height: 56px;
+    .detail-pop.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(-50%) scale(1);
+    }
+    .detail-name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      word-break: break-word;
+    }
+    .detail-g {
+      margin-top: 6px;
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .detail-time {
+      margin-top: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .detail-time[hidden] { display: none; }
+    .detail-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .detail-btn {
+      flex: 1;
+      min-height: 48px;
       border: none;
-      background: transparent;
+      border-radius: 14px;
+      background: #3a3a3c;
       color: var(--text);
-      font-size: 20px;
-      font-weight: 400;
+      font-size: 17px;
+      font-weight: 650;
       cursor: pointer;
       touch-action: manipulation;
     }
-    .action-item + .action-item { border-top: 1px solid #3a3a3c; }
-    .action-item:active { background: #3a3a3c; }
-    .action-item.danger { color: var(--danger); }
-    .action-item.cancel { font-weight: 600; background: #2c2c2e; border-radius: 14px; }
+    .detail-btn:active { opacity: 0.75; }
+    .detail-btn.danger { background: rgba(255, 69, 58, 0.18); color: var(--danger); }
 
-    .toast {
+    .added-overlay {
       position: absolute;
-      left: 50%;
-      bottom: calc(88px + env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%) translateY(12px);
-      background: #2c2c2e;
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 500;
-      padding: 10px 16px;
-      border-radius: 12px;
-      z-index: 60;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .added-overlay.open { opacity: 1; pointer-events: auto; }
+    .added-card {
+      position: absolute;
+      left: 36px;
+      right: 36px;
+      top: 50%;
+      transform: translateY(-50%) scale(0.92);
+      background: #1c1c1e;
+      border-radius: 24px;
+      padding: 32px 22px 28px;
+      z-index: 81;
+      text-align: center;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      white-space: nowrap;
-      max-width: calc(100% - 40px);
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
-    .toast.show {
+    .added-card.open {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+      transform: translateY(-50%) scale(1);
+    }
+    .added-check {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: rgba(95, 212, 122, 0.16);
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .added-check svg { width: 40px; height: 40px; display: block; }
+    .added-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      line-height: 1.25;
+    }
+    .added-item {
+      margin-top: 8px;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--muted);
     }
 
     .hint {
@@ -758,12 +912,29 @@
         <div class="last-updated" id="last-updated"></div>
       </div>
       <div class="today-log">
-        <button class="add-wide" id="btn-open-add" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
-            <path d="M12 5v14M5 12h14"/>
-          </svg>
-          Add
-        </button>
+        <div class="today-actions">
+          <button class="add-wide" id="btn-open-add" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            Add
+          </button>
+          <button class="calc-btn" id="btn-open-calc" type="button" aria-label="Calculator">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="2.5" width="16" height="19" rx="3"/>
+              <rect x="7" y="5.5" width="10" height="3.5" rx="1"/>
+              <circle cx="8.2" cy="12.2" r="0.95" fill="currentColor" stroke="none"/>
+              <circle cx="12" cy="12.2" r="0.95" fill="currentColor" stroke="none"/>
+              <circle cx="15.8" cy="12.2" r="0.95" fill="currentColor" stroke="none"/>
+              <circle cx="8.2" cy="15.4" r="0.95" fill="currentColor" stroke="none"/>
+              <circle cx="12" cy="15.4" r="0.95" fill="currentColor" stroke="none"/>
+              <circle cx="15.8" cy="15.4" r="0.95" fill="currentColor" stroke="none"/>
+              <circle cx="8.2" cy="18.5" r="0.95" fill="currentColor" stroke="none"/>
+              <circle cx="12" cy="18.5" r="0.95" fill="currentColor" stroke="none"/>
+              <circle cx="15.8" cy="18.5" r="0.95" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+        </div>
         <div class="pills" id="today-pills"></div>
       </div>
     </section>
@@ -848,9 +1019,44 @@
         </div>
         <div class="prev-head">
           <h2>Previously used</h2>
-          <button class="prev-edit" id="btn-edit-prev" type="button">Edit</button>
         </div>
         <div class="prev-card prev-list" id="prev-list"></div>
+      </div>
+    </div>
+
+    <div class="sheet" id="sheet-calc" aria-hidden="true">
+      <header class="sheet-header">
+        <div></div>
+        <h1>Calculator</h1>
+        <div class="header-side right">
+          <button class="text-btn" id="btn-close-calc" type="button">close</button>
+        </div>
+      </header>
+      <div class="sheet-body">
+        <div id="form-calc">
+          <div class="form-card">
+            <div class="form-row">
+              <label for="calc-name">Name</label>
+              <input id="calc-name" type="text" maxlength="80" placeholder="Food name" enterkeyhint="next" autocomplete="off" autocapitalize="sentences">
+            </div>
+            <div class="form-row">
+              <label for="calc-mass">Mass (g)</label>
+              <input id="calc-mass" type="text" inputmode="decimal" placeholder="" enterkeyhint="next" autocomplete="off">
+            </div>
+            <div class="form-row">
+              <label for="calc-per">Per 100 g</label>
+              <input id="calc-per" type="text" inputmode="decimal" placeholder="" enterkeyhint="done" autocomplete="off">
+            </div>
+          </div>
+          <div class="calc-preview" id="calc-preview">
+            <div class="pill">
+              <span class="pill-name is-placeholder" id="calc-preview-name">Name</span>
+              <span class="pill-g is-placeholder" id="calc-preview-g">—</span>
+            </div>
+          </div>
+          <button class="primary-btn" id="btn-calc-add" type="button" disabled>Add</button>
+          <p class="hint" id="calc-hint">Enter name, mass, and protein per 100 g to preview the entry.</p>
+        </div>
       </div>
     </div>
 
@@ -897,38 +1103,52 @@
           </div>
           <button class="primary-btn" id="btn-save-goal" type="button">Save</button>
           <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away.</p>
-          <p class="version-label">Version 1.2</p>
+          <p class="version-label">Version 1.3</p>
         </div>
       </div>
     </div>
 
     <div class="overlay" id="action-overlay"></div>
-    <div class="action-sheet" id="action-sheet" role="dialog" aria-label="Entry actions">
-      <div class="action-group">
-        <button class="action-item" id="btn-action-edit" type="button">Edit</button>
-        <button class="action-item danger" id="btn-action-delete" type="button">Delete</button>
+    <div class="detail-pop" id="detail-pop" role="dialog" aria-label="Entry">
+      <div class="detail-name" id="detail-name"></div>
+      <div class="detail-g" id="detail-g"></div>
+      <div class="detail-time" id="detail-time" hidden></div>
+      <div class="detail-actions">
+        <button class="detail-btn" id="btn-action-edit" type="button">Edit</button>
+        <button class="detail-btn danger" id="btn-action-delete" type="button">Delete</button>
       </div>
-      <button class="action-item cancel" id="btn-action-cancel" type="button">Cancel</button>
     </div>
 
-    <div class="toast" id="toast" role="status"></div>
+    <div class="added-overlay" id="added-overlay"></div>
+    <div class="added-card" id="added-card" role="status">
+      <div class="added-check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.5l5 5 9-11"/>
+        </svg>
+      </div>
+      <div class="added-title">Added to today's list</div>
+      <div class="added-item" id="added-item"></div>
+    </div>
   </div>
 
   <script>
   (function () {
     'use strict';
 
-    const STORAGE_KEY = 'protein-tracker-v1.2';
+    const STORAGE_KEY = 'protein-tracker-v1.3';
+    const STORAGE_KEY_V12 = 'protein-tracker-v1.2';
     const STORAGE_KEY_V11 = 'protein-tracker-v1.1';
     const STORAGE_KEY_V1 = 'protein-tracker-v1';
     const RING_R = 84;
     const RING_C = 2 * Math.PI * RING_R;
     const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    const TOAST_MS = 1500;
+    const POPUP_MS = 1400;
+    const SWIPE_BTN = 88;
+    const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
     const state = {
-      version: '1.2',
+      version: '1.3',
       goal: 136,
       history: [],
       days: {},
@@ -939,12 +1159,10 @@
     let storageOk = true;
     let activeTab = 'today';
     let weekOffset = 0;
-    let histEditMode = false;
     let selectedEntryId = null;
-    let toastTimer = 0;
+    let popupTimer = 0;
     let agoTimer = 0;
-    let longPressTimer = 0;
-    let longPressFired = false;
+    let openSwipeRow = null;
 
     const $ = function (id) { return document.getElementById(id); };
 
@@ -1044,7 +1262,7 @@
 
     function defaultState() {
       return {
-        version: '1.2',
+        version: '1.3',
         goal: 136,
         history: [],
         days: {},
@@ -1083,7 +1301,7 @@
 
     function migrateFromV1(raw) {
       const next = {
-        version: '1.2',
+        version: '1.3',
         goal: (typeof raw.goal === 'number' && raw.goal > 0) ? raw.goal : 136,
         days: (raw.days && typeof raw.days === 'object') ? raw.days : {},
         history: buildHistoryFromDays(raw.days),
@@ -1093,7 +1311,7 @@
     }
 
     function applyState(next) {
-      state.version = '1.2';
+      state.version = '1.3';
       state.goal = typeof next.goal === 'number' && next.goal > 0 ? next.goal : 136;
       state.days = (next.days && typeof next.days === 'object') ? next.days : {};
       if (Array.isArray(next.history)) {
@@ -1143,6 +1361,12 @@
           applyState(current);
           return;
         }
+        var v12 = readJson(STORAGE_KEY_V12);
+        if (v12) {
+          applyState(v12);
+          saveState();
+          return;
+        }
         var v11 = readJson(STORAGE_KEY_V11);
         if (v11) {
           applyState(v11);
@@ -1171,7 +1395,7 @@
     function saveState() {
       state.lastUpdated = Date.now();
       var snapshot = {
-        version: '1.2',
+        version: '1.3',
         goal: state.goal,
         history: state.history,
         days: state.days,
@@ -1212,26 +1436,41 @@
 
     function formatAgo(ts) {
       if (!ts) return '';
-      const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-      if (s < 5) return 'Last updated: just now';
-      if (s < 60) return 'Last updated: ' + s + ' secs ago';
-      const m = Math.floor(s / 60);
+      var m = Math.floor(Math.max(0, Date.now() - ts) / 60000);
+      if (m < 1) return 'Last updated: now';
       if (m === 1) return 'Last updated: 1 min ago';
-      if (m < 60) return 'Last updated: ' + m + ' mins ago';
-      const h = Math.floor(m / 60);
+      if (m < 60) return 'Last updated: ' + m + ' min ago';
+      var h = Math.floor(m / 60);
       if (h === 1) return 'Last updated: 1 hour ago';
       if (h < 24) return 'Last updated: ' + h + ' hours ago';
-      const d = Math.floor(h / 24);
+      var d = Math.floor(h / 24);
       if (d === 1) return 'Last updated: 1 day ago';
       return 'Last updated: ' + d + ' days ago';
     }
 
-    function showToast(msg) {
-      const el = $('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { el.classList.remove('show'); }, TOAST_MS);
+    function formatTime(ts) {
+      if (!ts) return '';
+      var d = new Date(ts);
+      if (isNaN(d.getTime())) return '';
+      var hh = String(d.getHours()).padStart(2, '0');
+      var mm = String(d.getMinutes()).padStart(2, '0');
+      return hh + ':' + mm;
+    }
+
+    function hideAddedPopup() {
+      $('added-overlay').classList.remove('open');
+      $('added-card').classList.remove('open');
+      clearTimeout(popupTimer);
+    }
+
+    function showAddedPopup(name, protein) {
+      var item = $('added-item');
+      if (name) item.textContent = name + ' · ' + formatG(protein, false);
+      else item.textContent = '';
+      $('added-overlay').classList.add('open');
+      $('added-card').classList.add('open');
+      clearTimeout(popupTimer);
+      popupTimer = setTimeout(hideAddedPopup, POPUP_MS);
     }
 
     function setTab(tab) {
@@ -1254,6 +1493,7 @@
     }
 
     function renderToday() {
+      openSwipeRow = null;
       const total = dayTotal(todayKey());
       const goal = state.goal;
       const pct = goal > 0 ? Math.max(0, Math.min(1, total / goal)) : 0;
@@ -1272,8 +1512,13 @@
         return;
       }
       box.innerHTML = entries.map(function (e) {
-        return '<button class="pill" type="button" data-id="' + escapeHtml(e.id) + '">' +
-          escapeHtml(e.name) + ' ' + formatG(e.protein, true) + '</button>';
+        return '<div class="swipe-row" data-kind="today" data-id="' + escapeHtml(e.id) + '">' +
+          '<div class="swipe-back"><button class="swipe-delete" type="button" data-del-today="' + escapeHtml(e.id) + '">' +
+          TRASH_SVG + '<span>Delete</span></button></div>' +
+          '<div class="swipe-front pill">' +
+          '<span class="pill-name">' + escapeHtml(e.name) + '</span>' +
+          '<span class="pill-g">' + formatG(e.protein, false) + '</span>' +
+          '</div></div>';
       }).join('');
     }
 
@@ -1362,13 +1607,9 @@
     }
 
     function renderHistory() {
+      openSwipeRow = null;
       const list = $('prev-list');
       const items = historyFilter();
-      const hasAny = state.history.length > 0;
-      list.classList.toggle('editing', histEditMode);
-      const editBtn = $('btn-edit-prev');
-      editBtn.textContent = histEditMode ? 'Done' : 'Edit';
-      editBtn.style.visibility = hasAny ? 'visible' : 'hidden';
       if (!items.length) {
         const q = ($('add-name').value || '').trim();
         list.innerHTML = '<div class="prev-empty">' +
@@ -1378,22 +1619,23 @@
         return;
       }
       list.innerHTML = items.map(function (h) {
-        return '<div class="prev-row" data-id="' + escapeHtml(h.id) + '">' +
-          '<button class="prev-del" type="button" data-del="' + escapeHtml(h.id) + '" aria-label="Remove">−</button>' +
+        return '<div class="swipe-row prev-swipe" data-kind="prev" data-id="' + escapeHtml(h.id) + '">' +
+          '<div class="swipe-back"><button class="swipe-delete" type="button" data-del-prev="' + escapeHtml(h.id) + '">' +
+          TRASH_SVG + '<span>Delete</span></button></div>' +
+          '<div class="swipe-front prev-row">' +
           '<span class="prev-name">' + escapeHtml(h.name) + '</span>' +
           '<span class="prev-g">' + formatG(h.protein, false) + '</span>' +
           '<div class="prev-actions">' +
           '<button class="prev-copy" type="button" data-copy="' + escapeHtml(h.id) + '" aria-label="Copy to form">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg></button>' +
           '<button class="prev-add" type="button" data-add="' + escapeHtml(h.id) + '">Add</button>' +
-          '</div></div>';
+          '</div></div></div>';
       }).join('');
     }
 
     function resetAddForm() {
       $('add-name').value = '';
       $('add-protein').value = '';
-      histEditMode = false;
       renderHistory();
     }
 
@@ -1405,9 +1647,7 @@
 
     function closeAdd() {
       closeSheet('sheet-add');
-      const el = $('toast');
-      el.classList.remove('show');
-      clearTimeout(toastTimer);
+      hideAddedPopup();
     }
 
     function addEntry(name, protein) {
@@ -1438,15 +1678,39 @@
       return null;
     }
 
-    function openActionSheet(id) {
+    function openDetails(id) {
+      var entry = findEntry(id);
+      if (!entry) return;
       selectedEntryId = id;
+      $('detail-name').textContent = entry.name;
+      $('detail-g').textContent = formatG(entry.protein, false);
+      var time = formatTime(entry.createdAt);
+      var timeEl = $('detail-time');
+      if (time) {
+        timeEl.textContent = time;
+        timeEl.hidden = false;
+      } else {
+        timeEl.textContent = '';
+        timeEl.hidden = true;
+      }
       $('action-overlay').classList.add('open');
-      $('action-sheet').classList.add('open');
+      $('detail-pop').classList.add('open');
     }
 
     function closeActionSheet() {
       $('action-overlay').classList.remove('open');
-      $('action-sheet').classList.remove('open');
+      $('detail-pop').classList.remove('open');
+    }
+
+    function deleteEntryById(id) {
+      closeActionSheet();
+      var day = state.days[todayKey()];
+      if (!day) return;
+      day.entries = day.entries.filter(function (e) { return e.id !== id; });
+      if (!day.entries.length) delete state.days[todayKey()];
+      if (selectedEntryId === id) selectedEntryId = null;
+      saveState();
+      renderToday();
     }
 
     function openEdit() {
@@ -1460,15 +1724,7 @@
     }
 
     function deleteSelected() {
-      const id = selectedEntryId;
-      closeActionSheet();
-      const day = state.days[todayKey()];
-      if (!day) return;
-      day.entries = day.entries.filter(function (e) { return e.id !== id; });
-      if (!day.entries.length) delete state.days[todayKey()];
-      selectedEntryId = null;
-      saveState();
-      renderToday();
+      if (selectedEntryId) deleteEntryById(selectedEntryId);
     }
 
     function saveEdit(ev) {
@@ -1498,21 +1754,18 @@
       addEntry(name, protein);
       $('add-name').value = '';
       $('add-protein').value = '';
-      histEditMode = false;
       renderHistory();
-      showToast("Added to today's list");
+      showAddedPopup(name, protein);
     }
 
     function addHistoryToToday(id) {
-      if (histEditMode) return;
       const item = state.history.find(function (h) { return h.id === id; });
       if (!item) return;
       addEntry(item.name, item.protein);
-      showToast("Added to today's list");
+      showAddedPopup(item.name, item.protein);
     }
 
     function copyHistoryToForm(id) {
-      if (histEditMode) return;
       var item = state.history.find(function (h) { return h.id === id; });
       if (!item) return;
       $('add-name').value = item.name;
@@ -1531,7 +1784,6 @@
 
     function removeHistory(id) {
       state.history = state.history.filter(function (h) { return h.id !== id; });
-      if (!state.history.length) histEditMode = false;
       saveState();
       renderHistory();
     }
@@ -1555,7 +1807,246 @@
       closeSheet('sheet-settings');
     }
 
-    function bind() {
+
+    var swipe = {
+      pointerId: null,
+      row: null,
+      front: null,
+      startX: 0,
+      startY: 0,
+      startTX: 0,
+      axis: null,
+      lastX: 0,
+      lastT: 0,
+      vx: 0,
+      moved: false
+    };
+
+    function frontTX(front) {
+      var t = front && front.style.transform;
+      var m = t && /translateX\((-?[\d.]+)px\)/.exec(t);
+      return m ? parseFloat(m[1]) : 0;
+    }
+
+    function setFrontTX(front, x, animate) {
+      if (!front) return;
+      if (animate) front.classList.add('animate');
+      else front.classList.remove('animate');
+      front.style.transform = 'translateX(' + x + 'px)';
+    }
+
+    function closeOpenSwipe(animate) {
+      if (!openSwipeRow) return;
+      var front = openSwipeRow.querySelector('.swipe-front');
+      setFrontTX(front, 0, animate !== false);
+      openSwipeRow.classList.remove('swipe-open');
+      openSwipeRow = null;
+    }
+
+    function snapOpenSwipe(row) {
+      if (openSwipeRow && openSwipeRow !== row) closeOpenSwipe(true);
+      var front = row.querySelector('.swipe-front');
+      setFrontTX(front, -SWIPE_BTN, true);
+      row.classList.add('swipe-open');
+      openSwipeRow = row;
+    }
+
+    function finishSwipeDelete(row) {
+      var id = row.getAttribute('data-id');
+      var kind = row.getAttribute('data-kind');
+      var front = row.querySelector('.swipe-front');
+      if (front) {
+        front.classList.add('animate');
+        front.style.transform = 'translateX(-110%)';
+      }
+      openSwipeRow = null;
+      setTimeout(function () {
+        if (kind === 'today') deleteEntryById(id);
+        else if (kind === 'prev') removeHistory(id);
+      }, 180);
+    }
+
+    function swipeIgnoreTarget(target) {
+      return !!(target && target.closest && target.closest(
+        '.swipe-delete, [data-add], [data-copy], .add-wide, .calc-btn, .prev-add, .prev-copy, .search-btn, .primary-btn, .text-btn, .detail-btn, input, .icon-btn'
+      ));
+    }
+
+    function onSwipeDown(ev) {
+      if (ev.isPrimary === false) return;
+      if (swipeIgnoreTarget(ev.target)) return;
+      var row = ev.target.closest('.swipe-row');
+      if (!row) return;
+      swipe.pointerId = ev.pointerId;
+      swipe.row = row;
+      swipe.front = row.querySelector('.swipe-front');
+      swipe.startX = ev.clientX;
+      swipe.startY = ev.clientY;
+      swipe.startTX = frontTX(swipe.front);
+      swipe.axis = null;
+      swipe.lastX = ev.clientX;
+      swipe.lastT = ev.timeStamp;
+      swipe.vx = 0;
+      swipe.moved = false;
+      swipe.samples = [{ x: ev.clientX, t: ev.timeStamp }];
+      try { row.setPointerCapture(ev.pointerId); } catch (err) {}
+    }
+
+    function onSwipeMove(ev) {
+      if (swipe.pointerId !== ev.pointerId || !swipe.row) return;
+      var dx = ev.clientX - swipe.startX;
+      var dy = ev.clientY - swipe.startY;
+      if (!swipe.axis) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        swipe.axis = (Math.abs(dx) > Math.abs(dy) * 1.15) ? 'x' : 'y';
+        if (swipe.axis === 'y') return;
+      }
+      if (swipe.axis !== 'x') return;
+      ev.preventDefault();
+      swipe.moved = true;
+      swipe.lastX = ev.clientX;
+      swipe.lastT = ev.timeStamp;
+      swipe.samples.push({ x: ev.clientX, t: ev.timeStamp });
+      while (swipe.samples.length > 1 && ev.timeStamp - swipe.samples[0].t > 80) swipe.samples.shift();
+      if (swipe.samples.length >= 2) {
+        var a = swipe.samples[0], b = swipe.samples[swipe.samples.length - 1];
+        var dt = b.t - a.t;
+        swipe.vx = dt ? (b.x - a.x) / dt : 0;
+      }
+      var x = swipe.startTX + dx;
+      if (x > 0) x = x * 0.12;
+      var min = -(swipe.row.getBoundingClientRect().width || 300);
+      if (x < min) x = min;
+      setFrontTX(swipe.front, x, false);
+    }
+
+    function resetSwipePointer() {
+      swipe.pointerId = null;
+      swipe.row = null;
+      swipe.front = null;
+      swipe.axis = null;
+      swipe.samples = [];
+    }
+
+    function onSwipeUp(ev) {
+      if (swipe.pointerId !== ev.pointerId || !swipe.row) return;
+      var row = swipe.row;
+      var front = swipe.front;
+      var width = row.getBoundingClientRect().width || 1;
+      var x = frontTX(front);
+      var axis = swipe.axis;
+      var moved = swipe.moved;
+      var vx = swipe.vx;
+      resetSwipePointer();
+
+      if (axis !== 'x' || !moved) {
+        if (openSwipeRow && openSwipeRow === row) {
+          closeOpenSwipe(true);
+          row._suppressTap = true;
+        } else if (openSwipeRow && openSwipeRow !== row) {
+          closeOpenSwipe(true);
+        }
+        return;
+      }
+
+      row._suppressTap = true;
+      setTimeout(function () { row._suppressTap = false; }, 80);
+
+      var pastFull = x <= -width * 0.6 || (vx < -1.2 && x <= -width * 0.2);
+      if (pastFull && x < 0) {
+        finishSwipeDelete(row);
+        return;
+      }
+      if (x <= -width * 0.3 || x <= -SWIPE_BTN * 0.85) {
+        snapOpenSwipe(row);
+        return;
+      }
+      setFrontTX(front, 0, true);
+      row.classList.remove('swipe-open');
+      if (openSwipeRow === row) openSwipeRow = null;
+    }
+
+    function setupSwipe() {
+      ['today-pills', 'prev-list'].forEach(function (id) {
+        var el = $(id);
+        el.addEventListener('pointerdown', onSwipeDown);
+        el.addEventListener('contextmenu', function (ev) {
+          if (ev.target.closest('.swipe-row')) ev.preventDefault();
+        });
+      });
+      document.addEventListener('pointermove', onSwipeMove, { passive: false });
+      document.addEventListener('pointerup', onSwipeUp);
+      document.addEventListener('pointercancel', onSwipeUp);
+      document.addEventListener('pointerdown', function (ev) {
+        if (!openSwipeRow) return;
+        if (openSwipeRow.contains(ev.target)) return;
+        closeOpenSwipe(true);
+      }, true);
+    }
+
+    function computedCalcProtein() {
+      var mass = parseProtein($('calc-mass').value);
+      var per = parseProtein($('calc-per').value);
+      if (!isFinite(mass) || mass <= 0 || !isFinite(per) || per < 0) return null;
+      return Math.round(mass * per / 100);
+    }
+
+    function updateCalcPreview() {
+      var name = ($('calc-name').value || '').trim();
+      var grams = computedCalcProtein();
+      var nameEl = $('calc-preview-name');
+      var gEl = $('calc-preview-g');
+      var ready = !!(name && grams != null);
+      nameEl.textContent = name || 'Name';
+      nameEl.classList.toggle('is-placeholder', !name);
+      if (grams == null) {
+        gEl.textContent = '—';
+        gEl.classList.add('is-placeholder');
+      } else {
+        gEl.textContent = formatG(grams, false);
+        gEl.classList.remove('is-placeholder');
+      }
+      $('btn-calc-add').disabled = !ready;
+      $('calc-hint').textContent = ready
+        ? 'This is how the entry will look on Today.'
+        : 'Enter name, mass, and protein per 100 g to preview the entry.';
+    }
+
+    function resetCalcForm() {
+      $('calc-name').value = '';
+      $('calc-mass').value = '';
+      $('calc-per').value = '';
+      updateCalcPreview();
+    }
+
+    function openCalc() {
+      resetCalcForm();
+      openSheet('sheet-calc');
+      setTimeout(function () { $('calc-name').focus(); }, 280);
+    }
+
+    function closeCalc() {
+      closeSheet('sheet-calc');
+      hideAddedPopup();
+    }
+
+    function submitCalc(ev) {
+      if (ev) ev.preventDefault();
+      var name = ($('calc-name').value || '').trim();
+      var grams = computedCalcProtein();
+      if (!name || grams == null) {
+        updateCalcPreview();
+        if (!name) $('calc-name').focus();
+        else if (!isFinite(parseProtein($('calc-mass').value)) || parseProtein($('calc-mass').value) <= 0) $('calc-mass').focus();
+        else $('calc-per').focus();
+        return;
+      }
+      addEntry(name, grams);
+      resetCalcForm();
+      showAddedPopup(name, grams);
+    }
+
+        function bind() {
       $('tab-today').addEventListener('click', function () {
         weekOffset = 0;
         setTab('today');
@@ -1598,63 +2089,45 @@
         $('add-name').focus();
         renderHistory();
       });
-      $('btn-edit-prev').addEventListener('click', function () {
-        if (!state.history.length) return;
-        histEditMode = !histEditMode;
-        renderHistory();
-      });
       $('prev-list').addEventListener('click', function (ev) {
-        const del = ev.target.closest('[data-del]');
+        var del = ev.target.closest('[data-del-prev]');
         if (del) {
           ev.preventDefault();
           ev.stopPropagation();
-          removeHistory(del.getAttribute('data-del'));
+          removeHistory(del.getAttribute('data-del-prev'));
           return;
         }
-        const add = ev.target.closest('[data-add]');
+        var add = ev.target.closest('[data-add]');
         if (add) {
           ev.preventDefault();
           addHistoryToToday(add.getAttribute('data-add'));
           return;
         }
-        const copy = ev.target.closest('[data-copy]');
+        var copy = ev.target.closest('[data-copy]');
         if (copy) {
           ev.preventDefault();
           ev.stopPropagation();
           copyHistoryToForm(copy.getAttribute('data-copy'));
         }
       });
-      $('prev-list').addEventListener('pointerdown', function (ev) {
-        if (histEditMode) return;
-        if (ev.target.closest('[data-add], [data-copy], [data-del]')) return;
-        var row = ev.target.closest('.prev-row');
-        if (!row) return;
-        longPressFired = false;
-        clearTimeout(longPressTimer);
-        longPressTimer = setTimeout(function () {
-          longPressFired = true;
-          histEditMode = true;
-          renderHistory();
-        }, 550);
-      });
-      function cancelLongPress() {
-        clearTimeout(longPressTimer);
-      }
-      $('prev-list').addEventListener('pointerup', cancelLongPress);
-      $('prev-list').addEventListener('pointercancel', cancelLongPress);
-      $('prev-list').addEventListener('pointermove', function (ev) {
-        if (ev.buttons && (Math.abs(ev.movementX) + Math.abs(ev.movementY) > 8)) cancelLongPress();
-      });
-      $('prev-list').addEventListener('contextmenu', function (ev) {
-        if (ev.target.closest('.prev-row')) ev.preventDefault();
-      });
 
       $('today-pills').addEventListener('click', function (ev) {
-        const pill = ev.target.closest('.pill');
-        if (pill && pill.getAttribute('data-id')) openActionSheet(pill.getAttribute('data-id'));
+        var del = ev.target.closest('[data-del-today]');
+        if (del) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          deleteEntryById(del.getAttribute('data-del-today'));
+          return;
+        }
+        var row = ev.target.closest('.swipe-row');
+        if (!row || row._suppressTap) return;
+        if (openSwipeRow === row) {
+          closeOpenSwipe(true);
+          return;
+        }
+        openDetails(row.getAttribute('data-id'));
       });
       $('action-overlay').addEventListener('click', closeActionSheet);
-      $('btn-action-cancel').addEventListener('click', closeActionSheet);
       $('btn-action-edit').addEventListener('click', openEdit);
       $('btn-action-delete').addEventListener('click', deleteSelected);
       $('btn-close-edit').addEventListener('click', function () {
@@ -1684,9 +2157,37 @@
         saveGoal(ev);
       });
 
+      $('btn-open-calc').addEventListener('click', openCalc);
+      $('btn-close-calc').addEventListener('click', closeCalc);
+      $('btn-calc-add').addEventListener('click', submitCalc);
+      ['calc-name', 'calc-mass', 'calc-per'].forEach(function (id) {
+        $(id).addEventListener('input', updateCalcPreview);
+      });
+      $('calc-name').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        $('calc-mass').focus();
+      });
+      $('calc-mass').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        $('calc-per').focus();
+      });
+      $('calc-per').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        submitCalc(ev);
+      });
+
+      $('added-overlay').addEventListener('click', hideAddedPopup);
+      $('added-card').addEventListener('click', hideAddedPopup);
+
+      setupSwipe();
+
       document.addEventListener('keydown', function (ev) {
         if (ev.key !== 'Escape') return;
-        if ($('action-sheet').classList.contains('open')) { closeActionSheet(); return; }
+        if ($('detail-pop').classList.contains('open')) { closeActionSheet(); return; }
+        if ($('sheet-calc').classList.contains('open')) { closeCalc(); return; }
         if ($('sheet-edit').classList.contains('open')) { closeSheet('sheet-edit'); return; }
         if ($('sheet-add').classList.contains('open')) { closeAdd(); return; }
         if ($('sheet-settings').classList.contains('open')) { closeSheet('sheet-settings'); }
@@ -1706,7 +2207,7 @@
           if (activeTab === 'today') {
             $('last-updated').textContent = formatAgo(state.lastUpdated);
           }
-        }, 1000);
+        }, 60000);
       } catch (err) {
         try { loadState(); renderToday(); } catch (e2) {}
       }
