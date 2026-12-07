@@ -1,13 +1,16 @@
 /* Protein tracker service worker — network-first for the app shell so updates show on next open. */
-var CACHE = 'protein-1.3';
+var CACHE = 'protein-1.4';
 var SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './version.json',
+  './icon.svg',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/icon-512-maskable.png',
+  './icons/favicon-32.png'
 ];
 
 self.addEventListener('install', function (event) {

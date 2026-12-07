@@ -10,8 +10,10 @@
   <meta name="apple-mobile-web-app-title" content="Protein">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <title>Protein Tracker 1.3</title>
+  <title>Protein Tracker 1.4</title>
   <style>
     :root {
       --bg: #000000;
@@ -568,6 +570,10 @@
       flex-shrink: 0;
       width: 108px;
     }
+    #sheet-calc .form-row label {
+      width: 158px;
+      white-space: nowrap;
+    }
     .form-row input[type="text"] {
       flex: 1;
       min-width: 0;
@@ -1044,7 +1050,7 @@
               <input id="calc-mass" type="text" inputmode="decimal" placeholder="" enterkeyhint="next" autocomplete="off">
             </div>
             <div class="form-row">
-              <label for="calc-per">Per 100 g</label>
+              <label for="calc-per">Protein per 100 g</label>
               <input id="calc-per" type="text" inputmode="decimal" placeholder="" enterkeyhint="done" autocomplete="off">
             </div>
           </div>
@@ -1103,7 +1109,7 @@
           </div>
           <button class="primary-btn" id="btn-save-goal" type="button">Save</button>
           <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away.</p>
-          <p class="version-label">Version 1.3</p>
+          <p class="version-label">Version 1.4</p>
         </div>
       </div>
     </div>
@@ -1135,7 +1141,8 @@
   (function () {
     'use strict';
 
-    const STORAGE_KEY = 'protein-tracker-v1.3';
+    const STORAGE_KEY = 'protein-tracker-v1.4';
+    const STORAGE_KEY_V13 = 'protein-tracker-v1.3';
     const STORAGE_KEY_V12 = 'protein-tracker-v1.2';
     const STORAGE_KEY_V11 = 'protein-tracker-v1.1';
     const STORAGE_KEY_V1 = 'protein-tracker-v1';
@@ -1148,7 +1155,7 @@
     const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
     const state = {
-      version: '1.3',
+      version: '1.4',
       goal: 136,
       history: [],
       days: {},
@@ -1262,7 +1269,7 @@
 
     function defaultState() {
       return {
-        version: '1.3',
+        version: '1.4',
         goal: 136,
         history: [],
         days: {},
@@ -1301,7 +1308,7 @@
 
     function migrateFromV1(raw) {
       const next = {
-        version: '1.3',
+        version: '1.4',
         goal: (typeof raw.goal === 'number' && raw.goal > 0) ? raw.goal : 136,
         days: (raw.days && typeof raw.days === 'object') ? raw.days : {},
         history: buildHistoryFromDays(raw.days),
@@ -1311,7 +1318,7 @@
     }
 
     function applyState(next) {
-      state.version = '1.3';
+      state.version = '1.4';
       state.goal = typeof next.goal === 'number' && next.goal > 0 ? next.goal : 136;
       state.days = (next.days && typeof next.days === 'object') ? next.days : {};
       if (Array.isArray(next.history)) {
@@ -1361,6 +1368,12 @@
           applyState(current);
           return;
         }
+        var v13 = readJson(STORAGE_KEY_V13);
+        if (v13) {
+          applyState(v13);
+          saveState();
+          return;
+        }
         var v12 = readJson(STORAGE_KEY_V12);
         if (v12) {
           applyState(v12);
@@ -1395,7 +1408,7 @@
     function saveState() {
       state.lastUpdated = Date.now();
       var snapshot = {
-        version: '1.3',
+        version: '1.4',
         goal: state.goal,
         history: state.history,
         days: state.days,

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Protein Tracker">
+  <defs>
+    <radialGradient id="cornerGlow" cx="14%" cy="86%" r="72%">
+      <stop offset="0%" stop-color="#3a5a2a" stop-opacity="0.52"/>
+      <stop offset="42%" stop-color="#3a5a2a" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#3a5a2a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glyphGlow" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="6.5" result="blur"/>
+      <feFlood flood-color="#7be05a" flood-opacity="0.42" result="tint"/>
+      <feComposite in="tint" in2="blur" operator="in" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed square; iOS/Android apply their own mask. -->
+  <rect width="512" height="512" fill="#111315"/>
+  <rect width="512" height="512" fill="url(#cornerGlow)"/>
+
+  <!--
+    Glyph is centered in the maskable 80% safe area.
+    Overall width 292 (57% of the tile).
+    Fork: 4 tines (outer taller) joining a rounded U-head, long handle.
+    Plates sit at the neck, symmetric left/right.
+  -->
+  <g fill="#7be05a" filter="url(#glyphGlow)">
+    <!-- Outer plates: 31 x 128 (~6% x 25%), rx 10 -->
+    <rect x="110" y="172" width="31" height="128" rx="10"/>
+    <rect x="371" y="172" width="31" height="128" rx="10"/>
+    <!-- Inner plates: 51 x 205 (~10% x 40%), rx 14 -->
+    <rect x="151" y="133.5" width="51" height="205" rx="14"/>
+    <rect x="310" y="133.5" width="51" height="205" rx="14"/>
+
+    <!-- Fork, center x=256. Head 212–300, handle 243–269, bottom cap at y=448. -->
+    <path d="
+      M 243,236
+      L 243,435
+      A 13,13 0 0 0 269,435
+      L 269,236
+      C 284,236 300,222 300,200
+      L 300,79.5
+      A 9.5,9.5 0 0 0 281,79.5
+      L 281,200
+      A 3.5,3.5 0 0 1 274,200
+      L 274,95.25
+      A 7.25,7.25 0 0 0 259.5,95.25
+      L 259.5,200
+      A 3.5,3.5 0 0 1 252.5,200
+      L 252.5,95.25
+      A 7.25,7.25 0 0 0 238,95.25
+      L 238,200
+      A 3.5,3.5 0 0 1 231,200
+      L 231,79.5
+      A 9.5,9.5 0 0 0 212,79.5
+      L 212,200
+      C 212,222 228,236 243,236
+      Z"/>
+  </g>
+</svg>
