@@ -8,11 +8,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Proty">
-  <link rel="manifest" href="./manifest.webmanifest?v=1.16">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.16">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.16">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.16">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.16">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.17">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.17">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.17">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.17">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.17">
   <title>Proty</title>
   <style>
     :root {
@@ -432,9 +432,12 @@
       margin: 0 0 26px; /* 1.13 spacing below it, kept */
       min-height: 44px;
     }
+    /* 1.17: fixed width for every week (full content width, same as the cards). */
     .week-pill {
-      display: inline-flex;
+      display: flex;
       align-items: center;
+      justify-content: space-between;
+      width: 100%;
       height: 46px;
       max-width: 100%;
       padding: 0 2px;
@@ -448,11 +451,15 @@
     }
     .week-pill .icon-btn svg { width: 24px; height: 24px; }
     .week-pill h2 {
+      flex: 1;
+      min-width: 0;
       font-size: 20px;
       font-weight: 600;
       letter-spacing: -0.3px;
       text-align: center;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       padding: 0 2px;
     }
     /* Current week: hide the next-week chevron but keep its slot. */
@@ -1217,7 +1224,7 @@
           <button class="primary-btn" id="btn-save-goal" type="button">Save</button>
           <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away.</p>
           <p class="app-about-name">Proty</p>
-          <p class="version-label">Version 1.16</p>
+          <p class="version-label">Version 1.17</p>
         </div>
       </div>
     </div>
@@ -1254,7 +1261,7 @@
     const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
     const state = {
-      version: '1.16',
+      version: '1.17',
       goal: 136,
       history: [],
       calculated: [],
@@ -1368,7 +1375,7 @@
 
     function defaultState() {
       return {
-        version: '1.16',
+        version: '1.17',
         goal: 136,
         history: [],
         calculated: [],
@@ -1408,7 +1415,7 @@
 
     function migrateFromV1(raw) {
       const next = {
-        version: '1.16',
+        version: '1.17',
         goal: (typeof raw.goal === 'number' && raw.goal > 0) ? raw.goal : 136,
         days: (raw.days && typeof raw.days === 'object') ? raw.days : {},
         history: buildHistoryFromDays(raw.days),
@@ -1418,7 +1425,7 @@
     }
 
     function applyState(next) {
-      state.version = '1.16';
+      state.version = '1.17';
       state.goal = typeof next.goal === 'number' && next.goal > 0 ? next.goal : 136;
       state.days = (next.days && typeof next.days === 'object') ? next.days : {};
       if (Array.isArray(next.history)) {
@@ -1517,7 +1524,7 @@
     function saveState() {
       state.lastUpdated = Date.now();
       var snapshot = {
-        version: '1.16',
+        version: '1.17',
         goal: state.goal,
         history: state.history,
         calculated: state.calculated,
