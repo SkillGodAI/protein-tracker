@@ -8,11 +8,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Proty">
-  <link rel="manifest" href="./manifest.webmanifest?v=1.13">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.13">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.13">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.13">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.13">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.14">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.14">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.14">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.14">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.14">
   <title>Proty</title>
   <style>
     :root {
@@ -423,21 +423,40 @@
       display: flex;
       flex-direction: column;
     }
+    /* 1.14: the Stats header row is gone; the week navigator is a centered pill
+       in the header position (same safe-area + 40px offset as the headers). */
+    .stats-body { padding-top: calc(var(--safe-top) + 40px); }
     .week-nav {
       display: flex;
+      justify-content: center;
+      margin: 0 0 26px; /* 1.13 spacing below it, kept */
+      min-height: 44px;
+    }
+    .week-pill {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      margin: 0 0 26px; /* was 6px: +20px above the Protein Average card */
-      min-height: 40px;
+      height: 46px;
+      max-width: 100%;
+      padding: 0 2px;
+      border-radius: 23px;
+      background: var(--card);
     }
-    .week-nav h2 {
-      font-size: 15px;
+    .week-pill .icon-btn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    .week-pill .icon-btn svg { width: 24px; height: 24px; }
+    .week-pill h2 {
+      font-size: 20px;
       font-weight: 600;
-      letter-spacing: -0.2px;
+      letter-spacing: -0.3px;
       text-align: center;
-      flex: 1;
+      white-space: nowrap;
+      padding: 0 2px;
     }
-    .week-nav .icon-btn[disabled] { color: var(--muted-2); pointer-events: none; }
+    /* Current week: hide the next-week chevron but keep its slot. */
+    .week-pill .icon-btn.is-hidden { visibility: hidden; pointer-events: none; }
 
     .card {
       background: var(--card);
@@ -642,6 +661,8 @@
     /* Calculator Add after a successful add: the form is cleared, but the button
        keeps its lit, enabled look while the check animation plays. */
     .primary-btn.keep-lit:disabled { opacity: 1; }
+    /* When the keep-lit period ends, the empty-form Add dims very slowly. */
+    .primary-btn.slow-dim { transition: opacity 1.8s ease-in-out; }
 
     .prev-head {
       display: flex;
@@ -977,16 +998,7 @@
     <div class="safe-top-cover" aria-hidden="true"></div>
     <section id="screen-today" class="screen active">
       <header class="header">
-        <div class="header-side">
-          <button class="icon-btn" id="btn-open-stats" type="button" aria-label="Stats">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 19V11"/>
-              <path d="M10 19V5"/>
-              <path d="M16 19v-7"/>
-              <path d="M22 19V8"/>
-            </svg>
-          </button>
-        </div>
+        <div class="header-side" aria-hidden="true"></div>
         <h1>Today</h1>
         <div class="header-side right">
           <button class="icon-btn" id="btn-open-settings" type="button" aria-label="Settings">
@@ -1029,17 +1041,9 @@
     </section>
 
     <section id="screen-stats" class="screen">
-      <header class="header">
-        <div class="header-side">
-          <button class="back-btn" id="btn-stats-back" type="button" aria-label="Back to Today">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 5 7.5 12 14.5 19"/></svg>
-          </button>
-        </div>
-        <h1>Stats</h1>
-        <div class="header-side right"></div>
-      </header>
       <div class="stats-body">
         <div class="week-nav">
+          <div class="week-pill">
           <button class="icon-btn" id="btn-week-prev" type="button" aria-label="Previous week">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M15 18l-6-6 6-6"/>
@@ -1051,6 +1055,7 @@
               <path d="M9 18l6-6-6-6"/>
             </svg>
           </button>
+          </div>
         </div>
         <div class="card">
           <div class="card-label">Protein Average</div>
@@ -1194,7 +1199,7 @@
           <button class="primary-btn" id="btn-save-goal" type="button">Save</button>
           <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away.</p>
           <p class="app-about-name">Proty</p>
-          <p class="version-label">Version 1.13</p>
+          <p class="version-label">Version 1.14</p>
         </div>
       </div>
     </div>
@@ -1231,7 +1236,7 @@
     const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
     const state = {
-      version: '1.13',
+      version: '1.14',
       goal: 136,
       history: [],
       days: {},
@@ -1344,7 +1349,7 @@
 
     function defaultState() {
       return {
-        version: '1.13',
+        version: '1.14',
         goal: 136,
         history: [],
         days: {},
@@ -1383,7 +1388,7 @@
 
     function migrateFromV1(raw) {
       const next = {
-        version: '1.13',
+        version: '1.14',
         goal: (typeof raw.goal === 'number' && raw.goal > 0) ? raw.goal : 136,
         days: (raw.days && typeof raw.days === 'object') ? raw.days : {},
         history: buildHistoryFromDays(raw.days),
@@ -1393,7 +1398,7 @@
     }
 
     function applyState(next) {
-      state.version = '1.13';
+      state.version = '1.14';
       state.goal = typeof next.goal === 'number' && next.goal > 0 ? next.goal : 136;
       state.days = (next.days && typeof next.days === 'object') ? next.days : {};
       if (Array.isArray(next.history)) {
@@ -1483,7 +1488,7 @@
     function saveState() {
       state.lastUpdated = Date.now();
       var snapshot = {
-        version: '1.13',
+        version: '1.14',
         goal: state.goal,
         history: state.history,
         days: state.days,
@@ -1687,8 +1692,18 @@
       const range = sameMonth
         ? first.getDate() + '–' + last.getDate() + ' ' + MONTHS[first.getMonth()]
         : first.getDate() + ' ' + MONTHS[first.getMonth()].slice(0, 3) + ' – ' + last.getDate() + ' ' + MONTHS[last.getMonth()].slice(0, 3);
-      $('week-title').textContent = weekOffset === 0 ? 'This week · ' + range : range;
-      $('btn-week-next').disabled = weekOffset >= 0;
+      const shortRange = sameMonth
+        ? first.getDate() + '–' + last.getDate() + ' ' + MONTHS[first.getMonth()].slice(0, 3)
+        : range;
+      const title = $('week-title');
+      const prefix = weekOffset === 0 ? 'This week · ' : '';
+      title.textContent = prefix + range;
+      if (title.scrollWidth > title.clientWidth + 0.5) title.textContent = prefix + shortRange;
+      const nextBtn = $('btn-week-next');
+      const isCurrent = weekOffset >= 0;
+      nextBtn.disabled = isCurrent;
+      nextBtn.classList.toggle('is-hidden', isCurrent);
+      nextBtn.setAttribute('aria-hidden', isCurrent ? 'true' : 'false');
 
       const avg = weekAverage(dates);
       $('protein-avg').textContent = avg == null ? '0.0 g' : avg.toFixed(1) + ' g';
@@ -2276,6 +2291,8 @@
         gEl.classList.remove('is-placeholder');
       }
       $('btn-calc-add').disabled = !ready;
+      /* Typing again makes Add usable: drop the slow dim so it lights up at once. */
+      if (ready) $('btn-calc-add').classList.remove('slow-dim');
       $('calc-hint').textContent = ready
         ? 'This is how the entry will look on Today.'
         : 'Enter name, mass, and protein per 100 g to preview the entry.';
@@ -2296,7 +2313,7 @@
 
     function closeCalc() {
       clearTimeout(calcLitTimer);
-      $('btn-calc-add').classList.remove('keep-lit');
+      $('btn-calc-add').classList.remove('keep-lit', 'slow-dim');
       restoreCheck($('btn-calc-add'));
       closeSheet('sheet-calc');
     }
@@ -2318,6 +2335,9 @@
       calcBtn.classList.add('keep-lit');
       clearTimeout(calcLitTimer);
       calcLitTimer = setTimeout(function () {
+        /* Add the slow transition first, then drop keep-lit so the dim eases in. */
+        calcBtn.classList.add('slow-dim');
+        void calcBtn.offsetWidth;
         calcBtn.classList.remove('keep-lit');
       }, CHECK_FADE_MS * 4 + CHECK_HOLD_MS + 100);
       resetCalcForm();
@@ -2331,13 +2351,6 @@
       });
       $('tab-stats').addEventListener('click', function () {
         setTab('stats');
-      });
-      $('btn-open-stats').addEventListener('click', function () {
-        setTab('stats');
-      });
-      $('btn-stats-back').addEventListener('click', function () {
-        weekOffset = 0;
-        setTab('today');
       });
       $('btn-week-prev').addEventListener('click', function () {
         weekOffset -= 1;
