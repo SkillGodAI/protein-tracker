@@ -8,11 +8,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Proty">
-  <link rel="manifest" href="./manifest.webmanifest?v=1.8">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.8">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.8">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.8">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.8">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.9">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.9">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.9">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.9">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.9">
   <title>Proty</title>
   <style>
     :root {
@@ -92,7 +92,7 @@
       display: grid;
       grid-template-columns: 90px 1fr 90px;
       align-items: center;
-      padding: calc(var(--safe-top) + 12px) 8px 6px;
+      padding: calc(var(--safe-top) + 40px) 8px 6px;
       flex-shrink: 0;
     }
     .header .text-btn { white-space: nowrap; padding-left: 2px; padding-right: 2px; }
@@ -545,7 +545,7 @@
       display: grid;
       grid-template-columns: 72px 1fr 72px;
       align-items: center;
-      padding: calc(var(--safe-top) + 12px) 8px 10px;
+      padding: calc(var(--safe-top) + 40px) 8px 10px;
       flex-shrink: 0;
     }
     .sheet-header h1 {
@@ -852,60 +852,11 @@
     .detail-btn:active { opacity: 0.75; }
     .detail-btn.danger { background: rgba(255, 69, 58, 0.18); color: var(--danger); }
 
-    .added-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.58);
-      z-index: 80;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-    .added-overlay.open { opacity: 1; pointer-events: auto; }
-    .added-card {
-      position: absolute;
-      left: 36px;
-      right: 36px;
-      top: 50%;
-      transform: translateY(-50%) scale(0.92);
-      background: #1c1c1e;
-      border-radius: 24px;
-      padding: 32px 22px 28px;
-      z-index: 81;
-      text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-    .added-card.open {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(-50%) scale(1);
-    }
-    .added-check {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 16px;
-      border-radius: 50%;
-      background: rgba(95, 212, 122, 0.16);
-      color: var(--green);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .added-check svg { width: 40px; height: 40px; display: block; }
-    .added-title {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.4px;
-      line-height: 1.25;
-    }
-    .added-item {
-      margin-top: 8px;
-      font-size: 16px;
-      font-weight: 500;
-      color: var(--muted);
-    }
+    /* Add feedback: the pressed Add button briefly turns into a check mark */
+    .primary-btn.is-check, .prev-add.is-check { display: inline-flex; align-items: center; justify-content: center; }
+    .is-check svg { width: 22px; height: 22px; display: block; animation: checkpop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+    .prev-add.is-check svg { width: 18px; height: 18px; }
+    @keyframes checkpop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
     .hint {
       font-size: 13px;
@@ -1137,7 +1088,7 @@
           <button class="primary-btn" id="btn-save-goal" type="button">Save</button>
           <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away.</p>
           <p class="app-about-name">Proty</p>
-          <p class="version-label">Version 1.8</p>
+          <p class="version-label">Version 1.9</p>
         </div>
       </div>
     </div>
@@ -1153,15 +1104,6 @@
       </div>
     </div>
 
-    <div class="added-overlay" id="added-overlay"></div>
-    <div class="added-card" id="added-card" role="status">
-      <div class="added-check" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 12.5l5 5 9-11"/>
-        </svg>
-      </div>
-      <div class="added-title">Added to today's list</div>
-      <div class="added-item" id="added-item"></div>
     </div>
   </div>
 
@@ -1178,13 +1120,12 @@
     const RING_C = 2 * Math.PI * RING_R;
     const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    const POPUP_MS = 1400;
     const SWIPE_BTN = 72;
     const SWIPE_GAP = 8;
     const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
     const state = {
-      version: '1.8',
+      version: '1.9',
       goal: 136,
       history: [],
       days: {},
@@ -1196,7 +1137,6 @@
     let activeTab = 'today';
     let weekOffset = 0;
     let selectedEntryId = null;
-    let popupTimer = 0;
     let agoTimer = 0;
     let openSwipeRow = null;
 
@@ -1298,7 +1238,7 @@
 
     function defaultState() {
       return {
-        version: '1.8',
+        version: '1.9',
         goal: 136,
         history: [],
         days: {},
@@ -1337,7 +1277,7 @@
 
     function migrateFromV1(raw) {
       const next = {
-        version: '1.8',
+        version: '1.9',
         goal: (typeof raw.goal === 'number' && raw.goal > 0) ? raw.goal : 136,
         days: (raw.days && typeof raw.days === 'object') ? raw.days : {},
         history: buildHistoryFromDays(raw.days),
@@ -1347,7 +1287,7 @@
     }
 
     function applyState(next) {
-      state.version = '1.8';
+      state.version = '1.9';
       state.goal = typeof next.goal === 'number' && next.goal > 0 ? next.goal : 136;
       state.days = (next.days && typeof next.days === 'object') ? next.days : {};
       if (Array.isArray(next.history)) {
@@ -1437,7 +1377,7 @@
     function saveState() {
       state.lastUpdated = Date.now();
       var snapshot = {
-        version: '1.8',
+        version: '1.9',
         goal: state.goal,
         history: state.history,
         days: state.days,
@@ -1499,20 +1439,31 @@
       return hh + ':' + mm;
     }
 
-    function hideAddedPopup() {
-      $('added-overlay').classList.remove('open');
-      $('added-card').classList.remove('open');
-      clearTimeout(popupTimer);
+    var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg>';
+    var checkTimers = new WeakMap();
+    function flashCheck(btn) {
+      if (!btn) return;
+      var prev = checkTimers.get(btn);
+      if (prev) { clearTimeout(prev.timer); btn.innerHTML = prev.html; }
+      var html = btn.innerHTML;
+      btn.classList.add('is-check');
+      btn.innerHTML = CHECK_SVG;
+      var timer = setTimeout(function () {
+        btn.classList.remove('is-check');
+        btn.innerHTML = html;
+        checkTimers.delete(btn);
+      }, 900);
+      checkTimers.set(btn, { timer: timer, html: html });
     }
 
-    function showAddedPopup(name, protein) {
-      var item = $('added-item');
-      if (name) item.textContent = name + ' · ' + formatG(protein, false);
-      else item.textContent = '';
-      $('added-overlay').classList.add('open');
-      $('added-card').classList.add('open');
-      clearTimeout(popupTimer);
-      popupTimer = setTimeout(hideAddedPopup, POPUP_MS);
+    function restoreCheck(btn) {
+      if (!btn) return;
+      var prev = checkTimers.get(btn);
+      if (!prev) return;
+      clearTimeout(prev.timer);
+      btn.classList.remove('is-check');
+      btn.innerHTML = prev.html;
+      checkTimers.delete(btn);
     }
 
     function setTab(tab) {
@@ -1696,8 +1647,8 @@
     }
 
     function closeAdd() {
+      restoreCheck($('btn-add'));
       closeSheet('sheet-add');
-      hideAddedPopup();
     }
 
     function addEntry(name, protein) {
@@ -1806,15 +1757,26 @@
       $('add-name').value = '';
       $('add-protein').value = '';
       renderHistory();
-      showAddedPopup(name, protein);
+      flashCheck($('btn-add'));
     }
+
+    var pressedPrevAdd = null;
+    function rememberPrevAdd(ev) {
+      var t = ev.target && ev.target.closest && ev.target.closest('.prev-add');
+      if (t) pressedPrevAdd = t;
+    }
+    document.addEventListener('click', rememberPrevAdd, true);
+    document.addEventListener('pointerdown', rememberPrevAdd, true);
 
     function addHistoryToToday(id) {
       const item = state.history.find(function (h) { return h.id === id; });
       if (!item) return;
+      /* The list re-renders inside addEntry, so locate the same row's Add button again by id. */
+      var pressedId = pressedPrevAdd ? pressedPrevAdd.getAttribute('data-add') : id;
+      pressedPrevAdd = null;
       hapticTick();
       addEntry(item.name, item.protein);
-      showAddedPopup(item.name, item.protein);
+      flashCheck(document.querySelector('#prev-list [data-add="' + pressedId + '"]'));
     }
 
     function copyHistoryToForm(id) {
@@ -2168,8 +2130,8 @@
     }
 
     function closeCalc() {
+      restoreCheck($('btn-calc-add'));
       closeSheet('sheet-calc');
-      hideAddedPopup();
     }
 
     function submitCalc(ev) {
@@ -2186,7 +2148,7 @@
       hapticTick();
       addEntry(name, grams);
       resetCalcForm();
-      showAddedPopup(name, grams);
+      flashCheck($('btn-calc-add'));
     }
 
         function bind() {
@@ -2326,8 +2288,6 @@
         submitCalc(ev);
       });
 
-      $('added-overlay').addEventListener('click', hideAddedPopup);
-      $('added-card').addEventListener('click', hideAddedPopup);
 
       setupSwipe();
 
