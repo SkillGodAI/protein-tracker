@@ -8,11 +8,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Proty">
-  <link rel="manifest" href="./manifest.webmanifest?v=1.11">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.11">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.11">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.11">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.11">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.12">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.12">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.12">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.12">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.12">
   <title>Proty</title>
   <style>
     :root {
@@ -775,7 +775,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 28px;
+      gap: 16px;
       padding: calc(var(--safe-top) + 24px) 24px 24px;
       text-align: center;
     }
@@ -783,8 +783,9 @@
     .haptest h1 { font-size: 22px; font-weight: 700; }
     .haptest p { font-size: 15px; color: var(--muted); line-height: 1.4; max-width: 320px; }
     .haptest-btn {
+      position: relative;
       width: 240px;
-      height: 120px;
+      height: 96px;
       border: none;
       border-radius: 24px;
       background: var(--green);
@@ -795,6 +796,40 @@
     .haptest-switch-row { display: flex; align-items: center; gap: 14px; font-size: 17px; }
     .haptest-switch-row input { width: 64px; height: 36px; }
     .haptest-count { font-size: 14px; color: var(--muted); }
+
+
+    /* iOS 26.5+: the switch haptic only plays for a real tap on a label wired to a
+       switch. A transparent label (ios-haptics v3) lies over each haptic button, so
+       the finger lands on the label; the switch itself is a 1px hidden box so it is
+       never under the finger and vertical scrolling still works. */
+    .haptic-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: block;
+      opacity: 0;
+      background: transparent;
+      border-radius: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .haptic-overlay > input {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .swipe-delete { position: relative; }
+    button:disabled > .haptic-overlay { pointer-events: none; }
 
     .haptic-switch {
       position: fixed;
@@ -923,14 +958,17 @@
   <div id="app">
     <div class="haptest" id="haptest">
       <h1>Haptic test</h1>
-      <p>1. Tap the big button. It runs the app's haptic helper.</p>
-      <button class="haptest-btn" id="haptest-btn" type="button">Tap for haptic</button>
+      <p>1. Old way: script clicks a hidden switch.</p>
+      <button class="haptest-btn" id="haptest-btn" type="button">Old: script click</button>
       <p class="haptest-count" id="haptest-count">Helper calls: 0</p>
       <p>2. Toggle this switch by hand. iOS plays a tick when a switch changes from a real touch.</p>
       <div class="haptest-switch-row">
         <span>Switch</span>
         <input id="haptest-switch" type="checkbox" switch>
       </div>
+      <p>3. New way: a transparent label with a switch lies over this button, so your own tap toggles the switch.</p>
+      <button class="haptest-btn haptest-overlay-btn" id="haptest-overlay-btn" type="button">New: overlay<label class="haptic-overlay" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label></button>
+      <p class="haptest-count" id="haptest-overlay-count">Overlay taps: 0, switch toggles: 0</p>
     </div>
     <div class="safe-top-cover" aria-hidden="true"></div>
     <section id="screen-today" class="screen active">
@@ -1063,7 +1101,7 @@
               <input id="add-protein" type="text" inputmode="decimal" placeholder="" enterkeyhint="done" autocomplete="off">
             </div>
           </div>
-          <button class="primary-btn" id="btn-add" type="button"><span class="btn-label">Add</span><span class="btn-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg></span></button>
+          <button class="primary-btn" id="btn-add" type="button"><span class="btn-label">Add</span><span class="btn-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg></span><label class="haptic-overlay" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label></button>
         </div>
         <div class="prev-head">
           <h2>Previously used</h2>
@@ -1102,7 +1140,7 @@
               <span class="pill-g is-placeholder" id="calc-preview-g">—</span>
             </div>
           </div>
-          <button class="primary-btn" id="btn-calc-add" type="button" disabled><span class="btn-label">Add</span><span class="btn-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg></span></button>
+          <button class="primary-btn" id="btn-calc-add" type="button" disabled><span class="btn-label">Add</span><span class="btn-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg></span><label class="haptic-overlay" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label></button>
           <p class="hint" id="calc-hint">Enter name, mass, and protein per 100 g to preview the entry.</p>
         </div>
       </div>
@@ -1152,7 +1190,7 @@
           <button class="primary-btn" id="btn-save-goal" type="button">Save</button>
           <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away.</p>
           <p class="app-about-name">Proty</p>
-          <p class="version-label">Version 1.11</p>
+          <p class="version-label">Version 1.12</p>
         </div>
       </div>
     </div>
@@ -1189,7 +1227,7 @@
     const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
     const state = {
-      version: '1.11',
+      version: '1.12',
       goal: 136,
       history: [],
       days: {},
@@ -1302,7 +1340,7 @@
 
     function defaultState() {
       return {
-        version: '1.11',
+        version: '1.12',
         goal: 136,
         history: [],
         days: {},
@@ -1341,7 +1379,7 @@
 
     function migrateFromV1(raw) {
       const next = {
-        version: '1.11',
+        version: '1.12',
         goal: (typeof raw.goal === 'number' && raw.goal > 0) ? raw.goal : 136,
         days: (raw.days && typeof raw.days === 'object') ? raw.days : {},
         history: buildHistoryFromDays(raw.days),
@@ -1351,7 +1389,7 @@
     }
 
     function applyState(next) {
-      state.version = '1.11';
+      state.version = '1.12';
       state.goal = typeof next.goal === 'number' && next.goal > 0 ? next.goal : 136;
       state.days = (next.days && typeof next.days === 'object') ? next.days : {};
       if (Array.isArray(next.history)) {
@@ -1441,7 +1479,7 @@
     function saveState() {
       state.lastUpdated = Date.now();
       var snapshot = {
-        version: '1.11',
+        version: '1.12',
         goal: state.goal,
         history: state.history,
         days: state.days,
@@ -1503,6 +1541,7 @@
       return hh + ':' + mm;
     }
 
+    var HAPTIC_OVERLAY = '<label class="haptic-overlay" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>';
     var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg>';
     var CHECK_HOLD_MS = 1350; /* was 900 ms; +50% */
     var checkTimers = new WeakMap();
@@ -1600,7 +1639,7 @@
       box.innerHTML = entries.map(function (e) {
         return '<div class="swipe-row" data-kind="today" data-id="' + escapeHtml(e.id) + '">' +
           '<div class="swipe-action"><button class="swipe-delete" type="button" data-del-today="' + escapeHtml(e.id) + '" aria-label="Delete">' +
-          TRASH_SVG + '</button></div>' +
+          TRASH_SVG + HAPTIC_OVERLAY + '</button></div>' +
           '<div class="swipe-front pill">' +
           '<span class="pill-name">' + escapeHtml(e.name) + '</span>' +
           '<span class="pill-g">' + formatG(e.protein, false) + '</span>' +
@@ -1715,14 +1754,14 @@
       list.innerHTML = items.map(function (h) {
         return '<div class="swipe-row" data-kind="prev" data-id="' + escapeHtml(h.id) + '">' +
           '<div class="swipe-action"><button class="swipe-delete" type="button" data-del-prev="' + escapeHtml(h.id) + '" aria-label="Delete">' +
-          TRASH_SVG + '</button></div>' +
+          TRASH_SVG + HAPTIC_OVERLAY + '</button></div>' +
           '<div class="swipe-front prev-row">' +
           '<span class="prev-name">' + escapeHtml(h.name) + '</span>' +
           '<span class="prev-g">' + formatG(h.protein, false) + '</span>' +
           '<div class="prev-actions">' +
           '<button class="prev-copy" type="button" data-copy="' + escapeHtml(h.id) + '" aria-label="Copy to form">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg></button>' +
-          '<button class="prev-add" type="button" data-add="' + escapeHtml(h.id) + '"><span class="btn-label">Add</span><span class="btn-check" aria-hidden="true">' + CHECK_SVG + '</span></button>' +
+          '<button class="prev-add" type="button" data-add="' + escapeHtml(h.id) + '"><span class="btn-label">Add</span><span class="btn-check" aria-hidden="true">' + CHECK_SVG + '</span>' + HAPTIC_OVERLAY + '</button>' +
           '</div></div></div>';
       }).join('');
     }
@@ -1745,7 +1784,7 @@
       closeSheet('sheet-add');
     }
 
-    function addEntry(name, protein) {
+    function addEntry(name, protein, keepPrevRows) {
       const trimmed = (name || '').trim();
       if (!trimmed) return false;
       if (!isFinite(protein) || protein < 0) return false;
@@ -1760,7 +1799,7 @@
       rememberUsage(trimmed, protein, now);
       saveState();
       renderToday();
-      renderHistory();
+      if (!keepPrevRows) renderHistory();
       if (activeTab === 'stats') renderStats();
       return true;
     }
@@ -1845,13 +1884,28 @@
         else $('add-protein').focus();
         return;
       }
-      hapticTick(); /* first action inside the button's click handler */
       addEntry(name, protein);
       $('add-name').value = '';
       $('add-protein').value = '';
       renderHistory();
       flashCheck($('btn-add'));
     }
+
+    /* The overlay label re-dispatches its click to the switch inside it. Drop that
+       copy (capture phase) so the button action underneath runs exactly once. */
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t && t.matches && t.matches('.haptic-overlay > input')) ev.stopPropagation();
+    }, true);
+
+    /* A horizontal swipe that began on a row Add overlay: cancel the click's default
+       action so the label does not toggle its switch, and the row Add handler skips
+       the add (suppressPrevAddClick). */
+    document.addEventListener('click', function (ev) {
+      if (!suppressPrevAddClick) return;
+      var t = ev.target;
+      if (t && t.closest && t.closest('.prev-add')) ev.preventDefault();
+    }, true);
 
     var suppressPrevAddClick = false;
     var pressedPrevAdd = null;
@@ -1868,7 +1922,11 @@
       /* The list re-renders inside addEntry, so locate the same row's Add button again by id. */
       var pressedId = pressedPrevAdd ? pressedPrevAdd.getAttribute('data-add') : id;
       pressedPrevAdd = null;
-      addEntry(item.name, item.protein);
+      /* Keep the existing row nodes: the tapped overlay label must still be in the
+         document when the browser runs the label's default action (toggle its
+         switch) at the end of this click. The Previously used order is frozen while
+         the Add screen is open, so nothing in the list needs to change here. */
+      addEntry(item.name, item.protein, true);
       flashCheck(document.querySelector('#prev-list [data-add="' + pressedId + '"]'));
     }
 
@@ -2004,7 +2062,6 @@
       if (!!row._armed === armed) return;
       row._armed = armed;
       row.classList.toggle('swipe-armed', armed);
-      hapticTick();
     }
 
     function closeOpenSwipe(animate) {
@@ -2029,7 +2086,6 @@
       if (!row) return;
       var id = row.getAttribute('data-id');
       var kind = row.getAttribute('data-kind');
-      hapticTick(); /* called from pointerup / click: valid user activation on iOS */
       if (!row._armed) {
         row._armed = true;
         row.classList.add('swipe-armed');
@@ -2248,7 +2304,6 @@
         else $('calc-per').focus();
         return;
       }
-      hapticTick(); /* first action inside the button's click handler */
       addEntry(name, grams);
       resetCalcForm();
       flashCheck($('btn-calc-add'));
@@ -2300,7 +2355,8 @@
       $('prev-list').addEventListener('click', function (ev) {
         var del = ev.target.closest('[data-del-prev]');
         if (del) {
-          ev.preventDefault();
+          /* No preventDefault here: it would cancel the overlay label's native
+             switch toggle (the haptic). The button is type=button, nothing to cancel. */
           ev.stopPropagation();
           var prow = del.closest('.swipe-row');
           if (prow) finishSwipeDelete(prow);
@@ -2310,7 +2366,6 @@
         var add = ev.target.closest('[data-add]');
         if (add) {
           if (suppressPrevAddClick) { suppressPrevAddClick = false; return; }
-          hapticTick(); /* first action inside the real click handler */
           addHistoryToToday(add.getAttribute('data-add'));
           return;
         }
@@ -2325,7 +2380,7 @@
       $('today-pills').addEventListener('click', function (ev) {
         var del = ev.target.closest('[data-del-today]');
         if (del) {
-          ev.preventDefault();
+          /* No preventDefault: keep the overlay switch toggle (haptic) alive. */
           ev.stopPropagation();
           var trow = del.closest('.swipe-row');
           if (trow) finishSwipeDelete(trow);
@@ -2414,6 +2469,18 @@
       $('haptest-btn').addEventListener('click', function () {
         hapticTick();
         $('haptest-count').textContent = 'Helper calls: ' + (window.__haptestCalls || 0);
+      });
+      var overlayTaps = 0, overlayToggles = 0;
+      var showOverlay = function () {
+        $('haptest-overlay-count').textContent = 'Overlay taps: ' + overlayTaps + ', switch toggles: ' + overlayToggles;
+      };
+      $('haptest-overlay-btn').addEventListener('click', function () {
+        overlayTaps += 1;
+        showOverlay();
+      });
+      $('haptest-overlay-btn').querySelector('.haptic-overlay > input').addEventListener('change', function () {
+        overlayToggles += 1;
+        showOverlay();
       });
     }
 
