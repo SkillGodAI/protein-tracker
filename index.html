@@ -8,11 +8,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Proty">
-  <link rel="manifest" href="./manifest.webmanifest?v=1.7">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.7">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.7">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.7">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.7">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.8">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.8">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.8">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.8">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.8">
   <title>Proty</title>
   <style>
     :root {
@@ -31,6 +31,7 @@
       --tabbar: #1c1c1e;
       --tab-active: #000000;
       --max: 480px;
+      --safe-top: env(safe-area-inset-top, 0px);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -62,6 +63,17 @@
       overflow: hidden;
     }
 
+    .safe-top-cover {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--safe-top);
+      background: var(--bg);
+      z-index: 90;
+      pointer-events: none;
+    }
+
     .screen {
       position: absolute;
       inset: 0;
@@ -70,7 +82,6 @@
       padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
       opacity: 0;
       pointer-events: none;
-      transform: translateX(0);
     }
     .screen.active {
       opacity: 1;
@@ -81,7 +92,7 @@
       display: grid;
       grid-template-columns: 90px 1fr 90px;
       align-items: center;
-      padding: calc(env(safe-area-inset-top, 0px) + 6px) 8px 4px;
+      padding: calc(var(--safe-top) + 12px) 8px 6px;
       flex-shrink: 0;
     }
     .header .text-btn { white-space: nowrap; padding-left: 2px; padding-right: 2px; }
@@ -117,6 +128,25 @@
     .icon-btn svg { width: 24px; height: 24px; display: block; }
     .icon-btn.muted { color: var(--muted); }
 
+    .back-btn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      background: #2a2a2d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border-radius: 50%;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .back-btn:active { background: #3a3a3c; }
+    .back-btn svg { width: 22px; height: 22px; display: block; pointer-events: none; }
+
     .text-btn {
       background: none;
       border: none;
@@ -151,10 +181,13 @@
       stroke: var(--green);
       stroke-width: 16;
       stroke-linecap: round;
+      stroke-dasharray: 527.788;
+      stroke-dashoffset: 527.788;
       transform: rotate(-90deg);
       transform-origin: 50% 50%;
-      transition: stroke-dashoffset 0.5s ease;
+      transition: none;
     }
+    .ring-arc.animate { transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 0.8, 0.24, 1); }
     .ring-center {
       position: absolute;
       inset: 0;
@@ -512,7 +545,7 @@
       display: grid;
       grid-template-columns: 72px 1fr 72px;
       align-items: center;
-      padding: calc(env(safe-area-inset-top, 0px) + 6px) 8px 10px;
+      padding: calc(var(--safe-top) + 12px) 8px 10px;
       flex-shrink: 0;
     }
     .sheet-header h1 {
@@ -732,15 +765,15 @@
     }
     .haptic-switch {
       position: fixed;
-      left: 0;
-      bottom: 0;
-      width: 32px;
-      height: 32px;
+      left: -120px;
+      top: 0;
+      width: 44px;
+      height: 44px;
       margin: 0;
-      opacity: 0.01;
-      z-index: 0;
-      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
     }
+    .haptic-switch input { width: 44px; height: 24px; }
     .app-about-name {
       margin-top: 28px;
       margin-bottom: 0;
@@ -884,6 +917,7 @@
 </head>
 <body>
   <div id="app">
+    <div class="safe-top-cover" aria-hidden="true"></div>
     <section id="screen-today" class="screen active">
       <header class="header">
         <div class="header-side">
@@ -940,7 +974,9 @@
     <section id="screen-stats" class="screen">
       <header class="header">
         <div class="header-side">
-          <button class="text-btn" id="btn-stats-back" type="button">&lt; Today</button>
+          <button class="back-btn" id="btn-stats-back" type="button" aria-label="Back to Today">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 5 7.5 12 14.5 19"/></svg>
+          </button>
         </div>
         <h1>Stats</h1>
         <div class="header-side right"></div>
@@ -1101,7 +1137,7 @@
           <button class="primary-btn" id="btn-save-goal" type="button">Save</button>
           <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away.</p>
           <p class="app-about-name">Proty</p>
-          <p class="version-label">Version 1.7</p>
+          <p class="version-label">Version 1.8</p>
         </div>
       </div>
     </div>
@@ -1127,9 +1163,6 @@
       <div class="added-title">Added to today's list</div>
       <div class="added-item" id="added-item"></div>
     </div>
-    <label id="haptic-label" class="haptic-switch" aria-hidden="true">
-      <input id="haptic-switch" type="checkbox" switch>
-    </label>
   </div>
 
   <script>
@@ -1151,7 +1184,7 @@
     const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
     const state = {
-      version: '1.7',
+      version: '1.8',
       goal: 136,
       history: [],
       days: {},
@@ -1265,7 +1298,7 @@
 
     function defaultState() {
       return {
-        version: '1.7',
+        version: '1.8',
         goal: 136,
         history: [],
         days: {},
@@ -1304,7 +1337,7 @@
 
     function migrateFromV1(raw) {
       const next = {
-        version: '1.7',
+        version: '1.8',
         goal: (typeof raw.goal === 'number' && raw.goal > 0) ? raw.goal : 136,
         days: (raw.days && typeof raw.days === 'object') ? raw.days : {},
         history: buildHistoryFromDays(raw.days),
@@ -1314,7 +1347,7 @@
     }
 
     function applyState(next) {
-      state.version = '1.7';
+      state.version = '1.8';
       state.goal = typeof next.goal === 'number' && next.goal > 0 ? next.goal : 136;
       state.days = (next.days && typeof next.days === 'object') ? next.days : {};
       if (Array.isArray(next.history)) {
@@ -1404,7 +1437,7 @@
     function saveState() {
       state.lastUpdated = Date.now();
       var snapshot = {
-        version: '1.7',
+        version: '1.8',
         goal: state.goal,
         history: state.history,
         days: state.days,
@@ -1501,14 +1534,35 @@
       $(id).setAttribute('aria-hidden', 'true');
     }
 
+    var ringTarget = 0;
+    var ringStarted = false;
+    function setRing(pct) {
+      var arc = $('ring-arc');
+      ringTarget = RING_C * (1 - pct);
+      if (ringStarted) {
+        arc.style.strokeDashoffset = String(ringTarget);
+        return;
+      }
+      /* First paint: arc starts empty at the top, then sweeps forward to the value. */
+      arc.classList.remove('animate');
+      arc.style.strokeDasharray = String(RING_C);
+      arc.style.strokeDashoffset = String(RING_C);
+      void arc.getBoundingClientRect();
+      ringStarted = true;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          arc.classList.add('animate');
+          arc.style.strokeDashoffset = String(ringTarget);
+        });
+      });
+    }
+
     function renderToday() {
       openSwipeRow = null;
       const total = dayTotal(todayKey());
       const goal = state.goal;
       const pct = goal > 0 ? Math.max(0, Math.min(1, total / goal)) : 0;
-      const arc = $('ring-arc');
-      arc.style.strokeDasharray = String(RING_C);
-      arc.style.strokeDashoffset = String(RING_C * (1 - pct));
+      setRing(pct);
       $('ring-now').textContent = formatG(total, true);
       $('ring-goal').textContent = ' / ' + formatG(goal, true);
       $('ring-label').classList.toggle('met', total >= goal && goal > 0);
@@ -1747,6 +1801,7 @@
         else $('add-protein').focus();
         return;
       }
+      hapticTick();
       addEntry(name, protein);
       $('add-name').value = '';
       $('add-protein').value = '';
@@ -1757,6 +1812,7 @@
     function addHistoryToToday(id) {
       const item = state.history.find(function (h) { return h.id === id; });
       if (!item) return;
+      hapticTick();
       addEntry(item.name, item.protein);
       showAddedPopup(item.name, item.protein);
     }
@@ -1818,10 +1874,27 @@
       moved: false
     };
 
+    /*
+     * iOS 18+ Safari plays a system haptic when an <input type="checkbox" switch> is toggled.
+     * It only fires for a toggle caused by a real user-activation event (click, pointerup/touchend,
+     * keydown) -- not from touchmove/pointermove. A fresh, rendered (not display:none), off-screen
+     * label + switch is created per tick and clicked synchronously inside the handler.
+     */
     function hapticTick() {
       try {
-        var label = $('haptic-label');
-        if (label) label.click();
+        var label = document.createElement('label');
+        label.setAttribute('aria-hidden', 'true');
+        label.className = 'haptic-switch';
+        var input = document.createElement('input');
+        input.setAttribute('type', 'checkbox');
+        input.setAttribute('switch', '');
+        input.setAttribute('tabindex', '-1');
+        label.appendChild(input);
+        document.body.appendChild(label);
+        label.click();
+        setTimeout(function () {
+          if (label.parentNode) label.parentNode.removeChild(label);
+        }, 150);
       } catch (err) {}
       try {
         if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(10);
@@ -1897,11 +1970,11 @@
       if (!row) return;
       var id = row.getAttribute('data-id');
       var kind = row.getAttribute('data-kind');
+      hapticTick(); /* called from pointerup / click: valid user activation on iOS */
       if (!row._armed) {
         row._armed = true;
         row.classList.add('swipe-armed');
         applySwipeVisual(row, -rowWidth(row), true);
-        hapticTick();
       }
       openSwipeRow = null;
       var h = row.getBoundingClientRect().height;
@@ -2110,6 +2183,7 @@
         else $('calc-per').focus();
         return;
       }
+      hapticTick();
       addEntry(name, grams);
       resetCalcForm();
       showAddedPopup(name, grams);
@@ -2269,9 +2343,6 @@
 
     function init() {
       try {
-        var arc = $('ring-arc');
-        arc.style.strokeDasharray = String(RING_C);
-        arc.style.strokeDashoffset = String(RING_C);
         loadState();
         bind();
         renderToday();
