@@ -8,11 +8,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Proty">
-  <link rel="manifest" href="./manifest.webmanifest?v=1.12">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.12">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.12">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.12">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.12">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.13">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.13">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.13">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.13">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.13">
   <title>Proty</title>
   <style>
     :root {
@@ -427,7 +427,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 0 0 6px;
+      margin: 0 0 26px; /* was 6px: +20px above the Protein Average card */
       min-height: 40px;
     }
     .week-nav h2 {
@@ -460,7 +460,8 @@
     }
 
     .chart-card {
-      flex: 1;
+      flex: 0 0 auto;
+      height: 290px; /* was stretched to fill (~520px); now ~56% */
       min-height: 0;
       display: flex;
       flex-direction: column;
@@ -638,6 +639,9 @@
     }
     .primary-btn:active { background: var(--green-press); }
     .primary-btn:disabled { opacity: 0.35; cursor: default; }
+    /* Calculator Add after a successful add: the form is cleared, but the button
+       keeps its lit, enabled look while the check animation plays. */
+    .primary-btn.keep-lit:disabled { opacity: 1; }
 
     .prev-head {
       display: flex;
@@ -1190,7 +1194,7 @@
           <button class="primary-btn" id="btn-save-goal" type="button">Save</button>
           <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away.</p>
           <p class="app-about-name">Proty</p>
-          <p class="version-label">Version 1.12</p>
+          <p class="version-label">Version 1.13</p>
         </div>
       </div>
     </div>
@@ -1227,7 +1231,7 @@
     const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
     const state = {
-      version: '1.12',
+      version: '1.13',
       goal: 136,
       history: [],
       days: {},
@@ -1340,7 +1344,7 @@
 
     function defaultState() {
       return {
-        version: '1.12',
+        version: '1.13',
         goal: 136,
         history: [],
         days: {},
@@ -1379,7 +1383,7 @@
 
     function migrateFromV1(raw) {
       const next = {
-        version: '1.12',
+        version: '1.13',
         goal: (typeof raw.goal === 'number' && raw.goal > 0) ? raw.goal : 136,
         days: (raw.days && typeof raw.days === 'object') ? raw.days : {},
         history: buildHistoryFromDays(raw.days),
@@ -1389,7 +1393,7 @@
     }
 
     function applyState(next) {
-      state.version = '1.12';
+      state.version = '1.13';
       state.goal = typeof next.goal === 'number' && next.goal > 0 ? next.goal : 136;
       state.days = (next.days && typeof next.days === 'object') ? next.days : {};
       if (Array.isArray(next.history)) {
@@ -1479,7 +1483,7 @@
     function saveState() {
       state.lastUpdated = Date.now();
       var snapshot = {
-        version: '1.12',
+        version: '1.13',
         goal: state.goal,
         history: state.history,
         days: state.days,
@@ -1543,6 +1547,7 @@
 
     var HAPTIC_OVERLAY = '<label class="haptic-overlay" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>';
     var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg>';
+    var calcLitTimer = null;
     var CHECK_HOLD_MS = 1350; /* was 900 ms; +50% */
     var checkTimers = new WeakMap();
     var CHECK_FADE_MS = 200;
@@ -2290,6 +2295,8 @@
     }
 
     function closeCalc() {
+      clearTimeout(calcLitTimer);
+      $('btn-calc-add').classList.remove('keep-lit');
       restoreCheck($('btn-calc-add'));
       closeSheet('sheet-calc');
     }
@@ -2305,8 +2312,16 @@
         return;
       }
       addEntry(name, grams);
+      /* Clearing the form disables Add; keep it lit until the check animation
+         has fully played and "Add" is back (0.2 + 0.2 + 1.35 + 0.2 + 0.2 s). */
+      var calcBtn = $('btn-calc-add');
+      calcBtn.classList.add('keep-lit');
+      clearTimeout(calcLitTimer);
+      calcLitTimer = setTimeout(function () {
+        calcBtn.classList.remove('keep-lit');
+      }, CHECK_FADE_MS * 4 + CHECK_HOLD_MS + 100);
       resetCalcForm();
-      flashCheck($('btn-calc-add'));
+      flashCheck(calcBtn);
     }
 
         function bind() {
