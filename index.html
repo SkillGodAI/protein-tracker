@@ -8,11 +8,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Proty">
-  <link rel="manifest" href="./manifest.webmanifest?v=1.10">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.10">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.10">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.10">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.10">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.11">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.11">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.11">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.11">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.11">
   <title>Proty</title>
   <style>
     :root {
@@ -765,6 +765,37 @@
       font-size: 15px;
       line-height: 1.4;
     }
+    .haptest {
+      position: absolute;
+      inset: 0;
+      z-index: 200;
+      background: #000;
+      color: #fff;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: calc(var(--safe-top) + 24px) 24px 24px;
+      text-align: center;
+    }
+    .haptest.on { display: flex; }
+    .haptest h1 { font-size: 22px; font-weight: 700; }
+    .haptest p { font-size: 15px; color: var(--muted); line-height: 1.4; max-width: 320px; }
+    .haptest-btn {
+      width: 240px;
+      height: 120px;
+      border: none;
+      border-radius: 24px;
+      background: var(--green);
+      color: #041208;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .haptest-switch-row { display: flex; align-items: center; gap: 14px; font-size: 17px; }
+    .haptest-switch-row input { width: 64px; height: 36px; }
+    .haptest-count { font-size: 14px; color: var(--muted); }
+
     .haptic-switch {
       position: fixed;
       left: -120px;
@@ -854,9 +885,14 @@
     .detail-btn:active { opacity: 0.75; }
     .detail-btn.danger { background: rgba(255, 69, 58, 0.18); color: var(--danger); }
 
-    /* Add feedback: the pressed Add button briefly turns into a check mark */
+    /* Add feedback: check mark, then in sequence back to "Add" (never both visible) */
     .primary-btn.is-check, .prev-add.is-check { display: inline-flex; align-items: center; justify-content: center; }
-    .btn-label { transition: opacity 0.2s ease; }
+    .btn-label {
+      display: inline-block;
+      opacity: 1;
+      transition: opacity 0.2s ease;
+      transition-delay: 0.2s; /* wait until the check has fully faded out */
+    }
     .btn-check {
       position: absolute;
       inset: 0;
@@ -865,14 +901,15 @@
       justify-content: center;
       opacity: 0;
       transform: scale(0.6);
-      transition: opacity 0.32s ease, transform 0.32s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition-delay: 0s; /* going back: the check fades out first */
       pointer-events: none;
     }
-    .is-check .btn-label { opacity: 0; }
-    .is-check .btn-check { opacity: 1; transform: scale(1); }
+    .is-check .btn-label { opacity: 0; transition-delay: 0s; } /* "Add" hides as the check appears */
+    .is-check .btn-check { opacity: 1; transform: scale(1); transition-delay: 0.2s; } /* appearing: wait until "Add" is gone */
+
     .btn-check svg { width: 22px; height: 22px; display: block; }
     .prev-add .btn-check svg { width: 18px; height: 18px; }
-    .prev-add.is-check svg { width: 18px; height: 18px; }
 
     .hint {
       font-size: 13px;
@@ -884,6 +921,17 @@
 </head>
 <body>
   <div id="app">
+    <div class="haptest" id="haptest">
+      <h1>Haptic test</h1>
+      <p>1. Tap the big button. It runs the app's haptic helper.</p>
+      <button class="haptest-btn" id="haptest-btn" type="button">Tap for haptic</button>
+      <p class="haptest-count" id="haptest-count">Helper calls: 0</p>
+      <p>2. Toggle this switch by hand. iOS plays a tick when a switch changes from a real touch.</p>
+      <div class="haptest-switch-row">
+        <span>Switch</span>
+        <input id="haptest-switch" type="checkbox" switch>
+      </div>
+    </div>
     <div class="safe-top-cover" aria-hidden="true"></div>
     <section id="screen-today" class="screen active">
       <header class="header">
@@ -1104,7 +1152,7 @@
           <button class="primary-btn" id="btn-save-goal" type="button">Save</button>
           <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away.</p>
           <p class="app-about-name">Proty</p>
-          <p class="version-label">Version 1.10</p>
+          <p class="version-label">Version 1.11</p>
         </div>
       </div>
     </div>
@@ -1141,7 +1189,7 @@
     const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
     const state = {
-      version: '1.10',
+      version: '1.11',
       goal: 136,
       history: [],
       days: {},
@@ -1254,7 +1302,7 @@
 
     function defaultState() {
       return {
-        version: '1.10',
+        version: '1.11',
         goal: 136,
         history: [],
         days: {},
@@ -1293,7 +1341,7 @@
 
     function migrateFromV1(raw) {
       const next = {
-        version: '1.10',
+        version: '1.11',
         goal: (typeof raw.goal === 'number' && raw.goal > 0) ? raw.goal : 136,
         days: (raw.days && typeof raw.days === 'object') ? raw.days : {},
         history: buildHistoryFromDays(raw.days),
@@ -1303,7 +1351,7 @@
     }
 
     function applyState(next) {
-      state.version = '1.10';
+      state.version = '1.11';
       state.goal = typeof next.goal === 'number' && next.goal > 0 ? next.goal : 136;
       state.days = (next.days && typeof next.days === 'object') ? next.days : {};
       if (Array.isArray(next.history)) {
@@ -1393,7 +1441,7 @@
     function saveState() {
       state.lastUpdated = Date.now();
       var snapshot = {
-        version: '1.10',
+        version: '1.11',
         goal: state.goal,
         history: state.history,
         days: state.days,
@@ -1458,23 +1506,35 @@
     var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg>';
     var CHECK_HOLD_MS = 1350; /* was 900 ms; +50% */
     var checkTimers = new WeakMap();
+    var CHECK_FADE_MS = 200;
+    function clearCheckTimers(btn) {
+      var prev = checkTimers.get(btn);
+      if (prev) prev.forEach(function (t) { clearTimeout(t); });
+      checkTimers.delete(btn);
+    }
     function flashCheck(btn) {
       if (!btn) return;
-      var prev = checkTimers.get(btn);
-      if (prev) clearTimeout(prev);
+      clearCheckTimers(btn);
+      btn.classList.remove('is-check');
+      /* Rows are rebuilt on add, so the button can be brand new: force its
+         starting style to be computed, otherwise the fade-in is skipped. */
+      void btn.offsetWidth;
+      /* 1. "Add" fades out, the check fades in (both 0.2 s). */
       btn.classList.add('is-check');
-      var timer = setTimeout(function () {
+      /* 2. After 0.2 s in + 1350 ms hold: the check fades out (0.2 s); "Add" waits (delay 0.2 s). */
+      var t1 = setTimeout(function () {
         btn.classList.remove('is-check');
+      }, CHECK_FADE_MS + CHECK_FADE_MS + CHECK_HOLD_MS);
+      /* 3. Done after "Add" has faded back in. */
+      var t2 = setTimeout(function () {
         checkTimers.delete(btn);
-      }, CHECK_HOLD_MS);
-      checkTimers.set(btn, timer);
+      }, CHECK_FADE_MS + CHECK_HOLD_MS + CHECK_FADE_MS + CHECK_FADE_MS);
+      checkTimers.set(btn, [t1, t2]);
     }
 
     function restoreCheck(btn) {
       if (!btn) return;
-      var prev = checkTimers.get(btn);
-      if (prev) clearTimeout(prev);
-      checkTimers.delete(btn);
+      clearCheckTimers(btn);
       btn.classList.remove('is-check');
     }
 
@@ -1778,7 +1838,6 @@
     }
 
     function submitAdd(ev) {
-      if (ev) ev.preventDefault();
       var name = $('add-name').value.trim();
       var protein = parseProtein($('add-protein').value);
       if (!name || !isFinite(protein)) {
@@ -1786,7 +1845,7 @@
         else $('add-protein').focus();
         return;
       }
-      hapticTick();
+      hapticTick(); /* first action inside the button's click handler */
       addEntry(name, protein);
       $('add-name').value = '';
       $('add-protein').value = '';
@@ -1794,6 +1853,7 @@
       flashCheck($('btn-add'));
     }
 
+    var suppressPrevAddClick = false;
     var pressedPrevAdd = null;
     function rememberPrevAdd(ev) {
       var t = ev.target && ev.target.closest && ev.target.closest('.prev-add');
@@ -1808,7 +1868,6 @@
       /* The list re-renders inside addEntry, so locate the same row's Add button again by id. */
       var pressedId = pressedPrevAdd ? pressedPrevAdd.getAttribute('data-add') : id;
       pressedPrevAdd = null;
-      hapticTick();
       addEntry(item.name, item.protein);
       flashCheck(document.querySelector('#prev-list [data-add="' + pressedId + '"]'));
     }
@@ -1882,25 +1941,19 @@
      * label + switch (rendered, off-screen, not display:none, switch attribute set) is
      * created at startup; label.click() runs synchronously inside the Add handlers.
      */
-    var hapticLabel = null;
-    function ensureHapticSwitch() {
-      if (hapticLabel) return hapticLabel;
-      var label = document.createElement('label');
-      label.setAttribute('aria-hidden', 'true');
-      label.className = 'haptic-switch';
-      var input = document.createElement('input');
-      input.setAttribute('type', 'checkbox');
-      input.setAttribute('switch', '');
-      input.setAttribute('tabindex', '-1');
-      label.appendChild(input);
-      document.body.appendChild(label);
-      hapticLabel = label;
-      return label;
-    }
-
     function hapticTick() {
       try {
-        ensureHapticSwitch().click();
+        var label = document.createElement('label');
+        label.setAttribute('aria-hidden', 'true');
+        label.style.display = 'none';
+        var input = document.createElement('input');
+        input.setAttribute('type', 'checkbox');
+        input.setAttribute('switch', '');
+        label.appendChild(input);
+        document.head.appendChild(label);
+        label.click();
+        document.head.removeChild(label);
+        window.__haptestCalls = (window.__haptestCalls || 0) + 1;
       } catch (err) {}
       try {
         if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(10);
@@ -2004,7 +2057,7 @@
 
     function swipeIgnoreTarget(target) {
       return !!(target && target.closest && target.closest(
-        '.swipe-delete, [data-add], [data-copy], .add-wide, .calc-btn, .prev-add, .prev-copy, .search-btn, .primary-btn, .text-btn, .detail-btn, input, .icon-btn'
+        '.swipe-delete, [data-copy], .add-wide, .calc-btn, .prev-copy, .search-btn, .primary-btn, .text-btn, .detail-btn, input, .icon-btn'
       ));
     }
 
@@ -2025,7 +2078,9 @@
       swipe.vx = 0;
       swipe.moved = false;
       swipe.samples = [{ x: ev.clientX, t: ev.timeStamp }];
-      try { row.setPointerCapture(ev.pointerId); } catch (err) {}
+      swipe.fromPrevAdd = !!(ev.target.closest && ev.target.closest('.prev-add'));
+      swipe.captured = false;
+      suppressPrevAddClick = false;
     }
 
     function onSwipeMove(ev) {
@@ -2036,6 +2091,11 @@
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         swipe.axis = (Math.abs(dx) > Math.abs(dy) * 1.15) ? 'x' : 'y';
         if (swipe.axis === 'y') return;
+        if (swipe.fromPrevAdd) suppressPrevAddClick = true;
+        if (!swipe.captured) {
+          try { swipe.row.setPointerCapture(ev.pointerId); } catch (err) {}
+          swipe.captured = true;
+        }
       }
       if (swipe.axis !== 'x') return;
       ev.preventDefault();
@@ -2179,7 +2239,6 @@
     }
 
     function submitCalc(ev) {
-      if (ev) ev.preventDefault();
       var name = ($('calc-name').value || '').trim();
       var grams = computedCalcProtein();
       if (!name || grams == null) {
@@ -2189,7 +2248,7 @@
         else $('calc-per').focus();
         return;
       }
-      hapticTick();
+      hapticTick(); /* first action inside the button's click handler */
       addEntry(name, grams);
       resetCalcForm();
       flashCheck($('btn-calc-add'));
@@ -2250,7 +2309,8 @@
         }
         var add = ev.target.closest('[data-add]');
         if (add) {
-          ev.preventDefault();
+          if (suppressPrevAddClick) { suppressPrevAddClick = false; return; }
+          hapticTick(); /* first action inside the real click handler */
           addHistoryToToday(add.getAttribute('data-add'));
           return;
         }
@@ -2345,11 +2405,23 @@
       });
     }
 
+    function setupHaptest() {
+      var on = false;
+      try { on = new URLSearchParams(location.search).has('haptest'); } catch (err) {}
+      if (!on) return;
+      var box = $('haptest');
+      box.classList.add('on');
+      $('haptest-btn').addEventListener('click', function () {
+        hapticTick();
+        $('haptest-count').textContent = 'Helper calls: ' + (window.__haptestCalls || 0);
+      });
+    }
+
     function init() {
       try {
         loadState();
         bind();
-        ensureHapticSwitch();
+        setupHaptest();
         renderToday();
         renderStats();
         agoTimer = setInterval(function () {
