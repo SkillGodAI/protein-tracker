@@ -1,5 +1,5 @@
 /* Protein tracker service worker — network-first for the app shell so updates show on next open. */
-var CACHE = 'protein-1.17';
+var CACHE = 'protein-1.18';
 var SHELL = [
   './',
   './index.html',

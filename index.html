@@ -8,11 +8,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Proty">
-  <link rel="manifest" href="./manifest.webmanifest?v=1.17">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.17">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.17">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.17">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.17">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.18">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.18">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.18">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.18">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.18">
   <title>Proty</title>
   <style>
     :root {
@@ -37,6 +37,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
+      overscroll-behavior: none;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -904,6 +905,269 @@
       color: var(--muted-2);
     }
 
+
+    /* 1.18: profile, quiz and first-launch prompt */
+    #form-settings [hidden], #sheet-quiz [hidden] { display: none !important; }
+    .secondary-btn {
+      position: relative;
+      display: block;
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: 16px;
+      background: var(--card);
+      color: var(--green);
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      touch-action: manipulation;
+      margin-bottom: 16px;
+    }
+    .secondary-btn:active { opacity: 0.75; }
+    .settings-head { padding-top: 6px; }
+    button.pick-row {
+      width: 100%;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      text-align: left;
+      font-size: 16px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button.pick-row:active { background: var(--card-elevated); }
+    .pick-row .pick-name { font-size: 16px; font-weight: 500; width: 108px; flex-shrink: 0; }
+    .pick-val {
+      flex: 1;
+      min-width: 0;
+      text-align: right;
+      font-size: 16px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pick-val.is-placeholder { color: var(--muted-2); }
+    .pick-chev { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted-2); margin-right: -4px; }
+    .reco-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px 16px 16px;
+      margin-bottom: 14px;
+    }
+    .reco-label { font-size: 13px; font-weight: 500; color: var(--muted); }
+    .reco-value {
+      margin-top: 4px;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+      line-height: 1.15;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+    .reco-value small { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+    .reco-value.is-empty { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; color: var(--muted); }
+    .reco-note { margin-top: 4px; font-size: 14px; line-height: 1.35; color: var(--muted); }
+    .reco-note.err { color: var(--danger); }
+    .reco-card .primary-btn { min-height: 48px; margin: 14px 0 0; }
+
+    .quiz-progress { display: flex; gap: 6px; justify-content: center; align-items: center; }
+    .quiz-progress i { width: 30px; height: 4px; border-radius: 2px; background: var(--card-elevated); transition: background 0.2s ease; }
+    .quiz-progress i.on { background: var(--green); }
+    #sheet-quiz .icon-btn.invisible { visibility: hidden; pointer-events: none; }
+    #sheet-quiz .sheet-header { grid-template-columns: 72px 1fr 72px; }
+    .quiz-step[hidden] { display: none; }
+    .quiz-kicker { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--green); }
+    .quiz-title { margin-top: 6px; font-size: 28px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.15; }
+    .quiz-sub { margin-top: 8px; font-size: 15px; line-height: 1.4; color: var(--muted); }
+    .quiz-field {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+      margin: 24px 0 8px;
+      padding: 22px 16px;
+      background: var(--card);
+      border-radius: 16px;
+    }
+    .quiz-field input {
+      width: 150px;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      text-align: right;
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      color: var(--text);
+    }
+    .quiz-field input::placeholder { color: var(--muted-2); }
+    .quiz-field .unit { font-size: 22px; font-weight: 600; color: var(--muted); width: 40px; }
+    .quiz-error { min-height: 20px; margin-bottom: 14px; padding: 0 4px; font-size: 14px; color: var(--danger); }
+    .quiz-opts { display: flex; flex-direction: column; gap: 10px; margin: 20px 0 18px; }
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 64px;
+      padding: 12px 14px;
+      border: 2px solid transparent;
+      border-radius: 16px;
+      background: var(--card);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .quiz-opt:active { opacity: 0.8; }
+    .quiz-opt .qo-main { flex: 1; min-width: 0; }
+    .quiz-opt .qo-title { font-size: 17px; font-weight: 650; letter-spacing: -0.2px; line-height: 1.25; }
+    .quiz-opt .qo-desc { margin-top: 2px; font-size: 14px; line-height: 1.3; color: var(--muted); }
+    .quiz-opt .qo-check {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 2px solid var(--muted-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #041208;
+    }
+    .quiz-opt .qo-check svg { width: 14px; height: 14px; opacity: 0; }
+    .quiz-opt.selected { border-color: var(--green); background: rgba(95, 212, 122, 0.10); }
+    .quiz-opt.selected .qo-check { background: var(--green); border-color: var(--green); }
+    .quiz-opt.selected .qo-check svg { opacity: 1; }
+    .quiz-result {
+      margin: 20px 0 20px;
+      padding: 28px 16px 22px;
+      text-align: center;
+      background: var(--card);
+      border-radius: 20px;
+    }
+    .quiz-result-label { font-size: 14px; font-weight: 500; color: var(--muted); }
+    .quiz-result-num {
+      margin-top: 8px;
+      font-size: 72px;
+      font-weight: 700;
+      letter-spacing: -2px;
+      line-height: 1;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+    .quiz-result-num small { margin-left: 6px; font-size: 22px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+    .quiz-result-how { margin-top: 16px; font-size: 15px; line-height: 1.4; color: var(--text); }
+    .quiz-result-cur { margin-top: 6px; font-size: 14px; color: var(--muted); }
+    .quiz-actions .primary-btn { margin-bottom: 12px; }
+
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-overlay { touch-action: pan-y; }
+    .modal-pop { touch-action: pan-y; }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal-pop {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-48%) scale(0.96);
+      max-height: calc(100% - 80px);
+      overflow-y: auto;
+      background: #2c2c2e;
+      border-radius: 22px;
+      padding: 24px 18px 18px;
+      z-index: 65;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .modal-pop.open { opacity: 1; pointer-events: auto; transform: translateY(-50%) scale(1); }
+    .modal-title { text-align: center; font-size: 22px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.2; }
+    .modal-text { margin-top: 10px; text-align: center; font-size: 16px; line-height: 1.4; color: var(--muted); }
+    .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+    .modal-actions .primary-btn, .modal-actions .secondary-btn { margin: 0; }
+    .modal-actions .secondary-btn { background: #3a3a3c; }
+    .modal-pop .quiz-opts { margin: 16px 0 0; }
+    .modal-pop .quiz-opt { background: #3a3a3c; }
+    .modal-pop .quiz-opt.selected { background: rgba(95, 212, 122, 0.16); }
+
+
+    /* 1.18: past days, Stats day card, back swipe */
+    .ring-wrap { position: relative; }
+    .ring { touch-action: pan-y; }
+    /* The swipe zone is at least the ring's bounding box, widened to the sides. */
+    .ring::after { content: ''; position: absolute; left: -60px; right: -60px; top: 0; bottom: 0; }
+    .day-back {
+      position: absolute;
+      left: 50%;
+      bottom: 11px;
+      transform: translateX(-50%);
+      min-height: 34px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 17px;
+      background: var(--card);
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 650;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .day-back:active { opacity: 0.7; }
+    .day-back[hidden] { display: none; }
+    .sheet-body, .stats-body { touch-action: pan-y; }
+    .stats-body { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+    #screen-today.back-peek { opacity: 1; pointer-events: none; }
+    #screen-stats.back-drag { background: var(--bg); box-shadow: -10px 0 30px rgba(0, 0, 0, 0.7); z-index: 2; }
+    .sheet.back-drag { box-shadow: -10px 0 30px rgba(0, 0, 0, 0.7); }
+    .chart-col { cursor: pointer; border-radius: 12px; touch-action: manipulation; transition: background 0.18s ease; }
+    .chart-col:focus { outline: none; }
+    .chart-col.selected { background: rgba(95, 212, 122, 0.10); }
+    .chart-col.selected .chart-day { color: var(--green); font-weight: 700; }
+    .chart-col.selected .chart-bar { box-shadow: 0 0 0 2px rgba(95, 212, 122, 0.45); }
+    .chart-col.selected .chart-bar.zero { background: #3a3a3c; }
+    .chart.has-sel .chart-col:not(.selected) .chart-bar { opacity: 0.5; }
+    .day-card { margin-top: 10px; margin-bottom: 16px; padding: 14px 16px 6px; flex: 0 0 auto; }
+    .day-card[hidden] { display: none; }
+    .day-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--sep); }
+    .day-card-title { font-size: 17px; font-weight: 650; letter-spacing: -0.2px; }
+    .day-card-total { font-size: 17px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .day-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--sep); }
+    .day-item:last-child { border-bottom: none; }
+    .day-item-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .day-item-g { font-size: 16px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .day-empty { padding: 14px 0 12px; font-size: 16px; color: var(--muted); text-align: center; }
+
+    .skip-link {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      border: none;
+      background: none;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .skip-link:active { opacity: 0.6; }
+    #btn-quiz-next { margin-bottom: 6px; }
+    .modal-actions { gap: 4px; }
+    .modal-actions .primary-btn { margin-bottom: 6px; }
+
     /* Action sheet */
     .detail-pop {
       position: absolute;
@@ -1020,7 +1284,7 @@
     <section id="screen-today" class="screen active">
       <header class="header">
         <div class="header-side" aria-hidden="true"></div>
-        <h1>Today</h1>
+        <h1 id="today-title">Today</h1>
         <div class="header-side right">
           <button class="icon-btn" id="btn-open-settings" type="button" aria-label="Settings">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1042,6 +1306,7 @@
           </div>
         </div>
         <div class="last-updated" id="last-updated"></div>
+        <button class="day-back" id="btn-day-back" type="button" hidden>Back to today</button>
       </div>
       <div class="today-log">
         <div class="today-actions">
@@ -1084,6 +1349,10 @@
         </div>
         <div class="card chart-card">
           <div class="chart" id="week-chart"></div>
+        </div>
+        <div class="card day-card" id="day-card" hidden>
+          <div class="day-card-head"><span class="day-card-title" id="day-card-title"></span><span class="day-card-total" id="day-card-total"></span></div>
+          <div class="day-card-list" id="day-card-list"></div>
         </div>
       </div>
     </section>
@@ -1222,9 +1491,87 @@
             </div>
           </div>
           <button class="primary-btn" id="btn-save-goal" type="button">Save</button>
-          <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away.</p>
+          <div class="prev-head settings-head">
+            <h2>Profile</h2>
+          </div>
+          <div class="form-card">
+            <div class="form-row">
+              <label for="set-weight">Weight (kg)</label>
+              <input id="set-weight" type="text" inputmode="decimal" placeholder="70" enterkeyhint="next" autocomplete="off">
+            </div>
+            <div class="form-row">
+              <label for="set-height">Height (cm)</label>
+              <input id="set-height" type="text" inputmode="decimal" placeholder="175" enterkeyhint="done" autocomplete="off">
+            </div>
+            <button class="form-row pick-row" id="btn-pick-goal" type="button"><span class="pick-name">Goal</span><span class="pick-val is-placeholder" id="set-goal-type">Choose</span><svg class="pick-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+            <button class="form-row pick-row" id="btn-pick-activity" type="button"><span class="pick-name">Activity</span><span class="pick-val is-placeholder" id="set-activity">Choose</span><svg class="pick-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+          <div class="reco-card" id="reco-card">
+            <div class="reco-label">Recommended daily protein</div>
+            <div class="reco-value" id="reco-value"></div>
+            <div class="reco-note" id="reco-note"></div>
+            <button class="primary-btn" id="btn-apply-reco" type="button" hidden><span class="btn-label">Apply as my goal</span><label class="haptic-overlay" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label></button>
+          </div>
+          <button class="secondary-btn" id="btn-retake-quiz" type="button">Retake quiz</button>
+          <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away. Profile changes never touch your goal until you apply the recommendation.</p>
           <p class="app-about-name">Proty</p>
-          <p class="version-label">Version 1.17</p>
+          <p class="version-label">Version 1.18</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet" id="sheet-quiz" aria-hidden="true">
+      <header class="sheet-header">
+        <div class="header-side">
+          <button class="icon-btn invisible" id="btn-quiz-back" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="quiz-progress" id="quiz-progress" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-label="Quiz progress"><i></i><i></i><i></i><i></i></div>
+        <div class="header-side right">
+          <button class="text-btn" id="btn-close-quiz" type="button">close</button>
+        </div>
+      </header>
+      <div class="sheet-body" id="quiz-body">
+        <div class="quiz-step" id="quiz-step-0">
+          <div class="quiz-kicker">Question 1 of 4</div>
+          <h2 class="quiz-title">What is your weight?</h2>
+          <p class="quiz-sub">Your daily protein is calculated per kilogram of bodyweight.</p>
+          <div class="quiz-field"><input id="quiz-weight" type="text" inputmode="decimal" placeholder="70" enterkeyhint="next" autocomplete="off" aria-label="Weight in kilograms"><span class="unit">kg</span></div>
+        </div>
+        <div class="quiz-step" id="quiz-step-1" hidden>
+          <div class="quiz-kicker">Question 2 of 4</div>
+          <h2 class="quiz-title">What is your height?</h2>
+          <p class="quiz-sub">Used to tell if your weight needs an adjustment.</p>
+          <div class="quiz-field"><input id="quiz-height" type="text" inputmode="decimal" placeholder="175" enterkeyhint="done" autocomplete="off" aria-label="Height in centimeters"><span class="unit">cm</span></div>
+        </div>
+        <div class="quiz-step" id="quiz-step-2" hidden>
+          <div class="quiz-kicker">Question 3 of 4</div>
+          <h2 class="quiz-title">What is your goal?</h2>
+          <p class="quiz-sub">Pick the one that fits you best right now.</p>
+          <div class="quiz-opts" id="quiz-goal-list"></div>
+        </div>
+        <div class="quiz-step" id="quiz-step-3" hidden>
+          <div class="quiz-kicker">Question 4 of 4</div>
+          <h2 class="quiz-title">How active are you?</h2>
+          <p class="quiz-sub">Think of a normal week.</p>
+          <div class="quiz-opts" id="quiz-activity-list"></div>
+        </div>
+        <div class="quiz-step" id="quiz-step-4" hidden>
+          <div class="quiz-kicker">Your result</div>
+          <div class="quiz-result">
+            <div class="quiz-result-label">Recommended daily protein</div>
+            <div class="quiz-result-num" id="quiz-result-num"></div>
+            <div class="quiz-result-how" id="quiz-result-how"></div>
+            <div class="quiz-result-cur" id="quiz-result-cur"></div>
+          </div>
+        </div>
+        <div class="quiz-error" id="quiz-error" role="alert"></div>
+        <button class="primary-btn" id="btn-quiz-next" type="button"><span class="btn-label" id="quiz-next-label">Next</span><label class="haptic-overlay" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label></button>
+        <button class="skip-link" id="btn-quiz-skip" type="button">Skip for now</button>
+        <div class="quiz-actions" id="quiz-actions" hidden>
+          <button class="primary-btn" id="btn-quiz-set" type="button"><span class="btn-label">Set as my goal</span><label class="haptic-overlay" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label></button>
+          <button class="secondary-btn" id="btn-quiz-keep" type="button">Keep current</button>
         </div>
       </div>
     </div>
@@ -1238,6 +1585,20 @@
         <button class="detail-btn" id="btn-action-edit" type="button">Edit</button>
         <button class="detail-btn danger" id="btn-action-delete" type="button">Delete</button>
       </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-overlay"></div>
+    <div class="modal-pop" id="modal-prompt" role="dialog" aria-label="Personal protein goal" aria-hidden="true">
+      <div class="modal-title">Fine-tune your protein goal</div>
+      <p class="modal-text">Answer 4 quick questions and Proty will suggest a daily protein goal that fits you. It takes about a minute.</p>
+      <div class="modal-actions">
+        <button class="primary-btn" id="btn-prompt-start" type="button"><span class="btn-label">Start</span><label class="haptic-overlay" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label></button>
+        <button class="skip-link" id="btn-prompt-skip" type="button">Skip for now</button>
+      </div>
+    </div>
+    <div class="modal-pop" id="modal-pick" role="dialog" aria-label="Choose" aria-hidden="true">
+      <div class="modal-title" id="pick-title"></div>
+      <div class="quiz-opts" id="pick-list"></div>
     </div>
 
     </div>
@@ -1261,11 +1622,13 @@
     const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
     const state = {
-      version: '1.17',
+      version: '1.18',
       goal: 136,
       history: [],
       calculated: [],
       days: {},
+      profile: null,
+      quizPromptSeen: false,
       lastUpdated: null
     };
 
@@ -1362,24 +1725,31 @@
       return day.entries.reduce(function (sum, e) { return sum + (Number(e.protein) || 0); }, 0);
     }
 
+    /* 1.18: the day shown on Today (0 = today, -1 = yesterday, ...). */
+    var dayOffset = 0;
+    function viewDate() { return addDays(new Date(), dayOffset); }
+    function viewKey() { return localDateKey(viewDate()); }
+
     function todayEntries() {
-      const day = state.days[todayKey()];
+      const day = state.days[viewKey()];
       return (day && day.entries) ? day.entries : [];
     }
 
     function ensureToday() {
-      const key = todayKey();
+      const key = viewKey();
       if (!state.days[key]) state.days[key] = { entries: [] };
       return state.days[key];
     }
 
     function defaultState() {
       return {
-        version: '1.17',
+        version: '1.18',
         goal: 136,
         history: [],
         calculated: [],
         days: {},
+        profile: null,
+        quizPromptSeen: false,
         lastUpdated: null
       };
     }
@@ -1415,7 +1785,7 @@
 
     function migrateFromV1(raw) {
       const next = {
-        version: '1.17',
+        version: '1.18',
         goal: (typeof raw.goal === 'number' && raw.goal > 0) ? raw.goal : 136,
         days: (raw.days && typeof raw.days === 'object') ? raw.days : {},
         history: buildHistoryFromDays(raw.days),
@@ -1424,8 +1794,71 @@
       return next;
     }
 
+    /* 1.18: profile and protein recommendation. */
+    const GOALS = [
+      { id: 'fat', name: 'Lose fat', short: 'Lose fat', desc: 'Higher protein helps you keep muscle', base: 1.8 },
+      { id: 'maintain', name: 'Maintain / general health', short: 'Maintain', desc: 'Stay where you are and feel good', base: 1.2 },
+      { id: 'muscle', name: 'Build muscle', short: 'Build muscle', desc: 'Gain size and strength', base: 1.8 },
+      { id: 'endurance', name: 'Improve endurance / sport performance', short: 'Endurance', desc: 'Run, ride, swim or play sport', base: 1.4 }
+    ];
+    const ACTIVITIES = [
+      { id: 'sedentary', name: 'Sedentary', short: 'Sedentary', desc: 'Little or no exercise', adj: -0.2 },
+      { id: 'light', name: 'Light', short: 'Light', desc: '1\u20132 workouts per week', adj: 0 },
+      { id: 'moderate', name: 'Moderate', short: 'Moderate', desc: '3\u20134 workouts per week', adj: 0.1 },
+      { id: 'active', name: 'Very active', short: 'Very active', desc: '5+ workouts per week or a physical job', adj: 0.2 }
+    ];
+    const WEIGHT_MIN = 30, WEIGHT_MAX = 250, HEIGHT_MIN = 120, HEIGHT_MAX = 230;
+
+    function findOpt(list, id) {
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+      return null;
+    }
+
+    function inRange(n, lo, hi) {
+      return typeof n === 'number' && isFinite(n) && n >= lo && n <= hi;
+    }
+
+    function emptyProfile() {
+      return { weight: null, height: null, goal: null, activity: null };
+    }
+
+    function cleanProfile(p) {
+      if (!p || typeof p !== 'object') return null;
+      var out = {
+        weight: inRange(Number(p.weight), WEIGHT_MIN, WEIGHT_MAX) ? Number(p.weight) : null,
+        height: inRange(Number(p.height), HEIGHT_MIN, HEIGHT_MAX) ? Number(p.height) : null,
+        goal: findOpt(GOALS, p.goal) ? p.goal : null,
+        activity: findOpt(ACTIVITIES, p.activity) ? p.activity : null
+      };
+      if (out.weight === null && out.height === null && out.goal === null && out.activity === null) return null;
+      return out;
+    }
+
+    /* g per kg by goal + activity, clamped 0.8-2.2. Above BMI 30 the weight is the
+       ideal weight (BMI 25) + 40% of the excess. Rounded to the nearest 5 g. */
+    function recommend(weight, height, goalId, activityId) {
+      var g = findOpt(GOALS, goalId), a = findOpt(ACTIVITIES, activityId);
+      if (!g || !a || !inRange(weight, WEIGHT_MIN, WEIGHT_MAX) || !inRange(height, HEIGHT_MIN, HEIGHT_MAX)) return null;
+      var m = height / 100;
+      var bmi = weight / (m * m);
+      var ideal = 25 * m * m;
+      var adjusted = bmi > 30;
+      var used = adjusted ? ideal + 0.4 * (weight - ideal) : weight;
+      var perKg = Math.round((g.base + a.adj) * 100) / 100;
+      perKg = Math.min(2.2, Math.max(0.8, perKg));
+      var grams = Math.round(perKg * used / 5) * 5;
+      return { grams: grams, perKg: perKg, used: used, weight: weight, bmi: bmi, adjusted: adjusted };
+    }
+
+    function recoExplain(r) {
+      if (r.adjusted) {
+        return r.perKg + ' g per kg \u00d7 ' + formatAmount(r.used) + ' kg adjusted weight (actual ' + formatAmount(r.weight) + ' kg)';
+      }
+      return r.perKg + ' g per kg \u00d7 ' + formatAmount(r.weight) + ' kg';
+    }
+
     function applyState(next) {
-      state.version = '1.17';
+      state.version = '1.18';
       state.goal = typeof next.goal === 'number' && next.goal > 0 ? next.goal : 136;
       state.days = (next.days && typeof next.days === 'object') ? next.days : {};
       if (Array.isArray(next.history)) {
@@ -1439,6 +1872,8 @@
          Previously used list is deduped by name instead. */
       dedupeHistory();
       dedupeCalculated();
+      state.profile = cleanProfile(next.profile);
+      state.quizPromptSeen = next.quizPromptSeen === true;
       state.lastUpdated = next.lastUpdated || null;
     }
 
@@ -1521,14 +1956,16 @@
       }
     }
 
-    function saveState() {
-      state.lastUpdated = Date.now();
+    function saveState(keepStamp) {
+      if (!keepStamp) state.lastUpdated = Date.now();
       var snapshot = {
-        version: '1.17',
+        version: '1.18',
         goal: state.goal,
         history: state.history,
         calculated: state.calculated,
         days: state.days,
+        profile: state.profile,
+        quizPromptSeen: state.quizPromptSeen,
         lastUpdated: state.lastUpdated
       };
       try {
@@ -1766,19 +2203,21 @@
 
     function renderToday() {
       openSwipeRow = null;
-      const total = dayTotal(todayKey());
+      const total = dayTotal(viewKey());
+      $('today-title').textContent = dayLabel(viewDate());
+      $('btn-day-back').hidden = dayOffset >= 0;
       const goal = state.goal;
       const pct = goal > 0 ? Math.max(0, Math.min(1, total / goal)) : 0;
       setRing(pct);
       $('ring-now').textContent = formatG(total, true);
       $('ring-goal').textContent = ' / ' + formatG(goal, true);
       $('ring-label').classList.toggle('met', total >= goal && goal > 0);
-      $('last-updated').textContent = formatAgo(state.lastUpdated);
+      $('last-updated').textContent = dayOffset < 0 ? '' : formatAgo(state.lastUpdated);
 
       const entries = todayEntries();
       const box = $('today-pills');
       if (!entries.length) {
-        box.innerHTML = '<div class="pill-empty">Tap Add to log your first food</div>';
+        box.innerHTML = '<div class="pill-empty">' + (dayOffset < 0 ? 'Nothing logged' : 'Tap Add to log your first food') + '</div>';
         return;
       }
       box.innerHTML = entries.map(function (e) {
@@ -1790,6 +2229,17 @@
           '<span class="pill-g">' + formatG(e.protein, false) + '</span>' +
           '</div></div>';
       }).join('');
+    }
+
+    /* "Today", "Yesterday" or "Mon, Dec 7" (with the year for another year). */
+    function dayLabel(date) {
+      var key = localDateKey(date);
+      var now = new Date();
+      if (key === localDateKey(now)) return 'Today';
+      if (key === localDateKey(addDays(now, -1))) return 'Yesterday';
+      var opts = { weekday: 'short', month: 'short', day: 'numeric' };
+      if (date.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+      return date.toLocaleDateString('en-US', opts);
     }
 
     function dayTitle(date) {
@@ -1850,11 +2300,12 @@
         const h = v <= 0 ? 0 : Math.max(6, Math.round((v / scale) * 100));
         const barClass = v <= 0 ? 'chart-bar zero' : 'chart-bar';
         const height = v <= 0 ? '4px' : h + '%';
-        return '<div class="chart-col">' +
+        return '<div class="chart-col" data-day="' + i + '" role="button" tabindex="0" aria-pressed="false" aria-label="' + DAY_SHORT[i] + ' details">' +
           '<div class="chart-val">' + formatAmount(v) + '</div>' +
           '<div class="chart-track"><div class="' + barClass + '" style="height:' + height + '"></div></div>' +
           '<div class="chart-day">' + DAY_SHORT[i] + '</div></div>';
       }).join('');
+      renderDayCard(false);
     }
 
     function sortedHistory() {
@@ -2054,10 +2505,10 @@
 
     function deleteEntryById(id) {
       closeActionSheet();
-      var day = state.days[todayKey()];
+      var day = state.days[viewKey()];
       if (!day) return;
       day.entries = day.entries.filter(function (e) { return e.id !== id; });
-      if (!day.entries.length) delete state.days[todayKey()];
+      if (!day.entries.length) delete state.days[viewKey()];
       if (selectedEntryId === id) selectedEntryId = null;
       saveState();
       renderToday();
@@ -2170,7 +2621,7 @@
     }
 
     function openSettings() {
-      $('set-goal').value = formatAmount(state.goal);
+      refreshSettings();
       openSheet('sheet-settings');
     }
 
@@ -2363,6 +2814,8 @@
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         swipe.axis = (Math.abs(dx) > Math.abs(dy) * 1.15) ? 'x' : 'y';
         if (swipe.axis === 'y') return;
+        /* 1.18: a rightward drag on a closed row is the back swipe, not a row swipe. */
+        if (dx > 0 && swipe.startTX > -0.5 && !swipe.row._armed) { swipe.axis = 'ignore'; return; }
         if (swipe.fromPrevAdd) suppressPrevAddClick = true;
         if (!swipe.captured) {
           try { swipe.row.setPointerCapture(ev.pointerId); } catch (err) {}
@@ -2549,6 +3002,7 @@
         function bind() {
       $('tab-today').addEventListener('click', function () {
         weekOffset = 0;
+        statsSel = null;
         setTab('today');
       });
       $('tab-stats').addEventListener('click', function () {
@@ -2556,11 +3010,13 @@
       });
       $('btn-week-prev').addEventListener('click', function () {
         weekOffset -= 1;
+        statsSel = null;
         renderStats();
       });
       $('btn-week-next').addEventListener('click', function () {
         if (weekOffset >= 0) return;
         weekOffset += 1;
+        statsSel = null;
         renderStats();
       });
 
@@ -2655,6 +3111,11 @@
         saveGoal(ev);
       });
 
+      bindProfile();
+      bindDaySwipe();
+      bindStatsDays();
+      bindBackSwipe();
+
       $('btn-open-calc').addEventListener('click', openCalc);
       $('btn-close-calc').addEventListener('click', closeCalc);
       $('btn-calc-add').addEventListener('click', submitCalc);
@@ -2687,6 +3148,8 @@
 
       document.addEventListener('keydown', function (ev) {
         if (ev.key !== 'Escape') return;
+        if (modalOpen()) { if (pickKind) closeModal(); else dismissPrompt(); return; }
+        if (quizOpen()) { closeQuiz(); return; }
         if ($('detail-pop').classList.contains('open')) { closeActionSheet(); return; }
         if ($('sheet-calc').classList.contains('open')) { closeCalc(); return; }
         if ($('sheet-edit').classList.contains('open')) { closeSheet('sheet-edit'); return; }
@@ -2719,6 +3182,667 @@
       });
     }
 
+    /* ---- 1.18: profile settings, modals, quiz ---- */
+    var profileErr = { weight: '', height: '' };
+    var pickKind = null;
+    var quiz = { step: 0, weight: null, height: null, goal: null, activity: null, result: null };
+
+    function profileReco() {
+      var p = state.profile;
+      if (!p) return null;
+      return recommend(p.weight, p.height, p.goal, p.activity);
+    }
+
+    function setPickValue(id, opt) {
+      var el = $(id);
+      el.textContent = opt ? opt.short : 'Choose';
+      el.classList.toggle('is-placeholder', !opt);
+    }
+
+    function renderReco() {
+      var valueEl = $('reco-value'), noteEl = $('reco-note'), btn = $('btn-apply-reco');
+      noteEl.classList.remove('err');
+      var err = profileErr.weight || profileErr.height;
+      var r = profileReco();
+      btn.hidden = true;
+      if (err) {
+        valueEl.className = 'reco-value is-empty';
+        valueEl.textContent = 'Check your numbers';
+        noteEl.textContent = err;
+        noteEl.classList.add('err');
+        return;
+      }
+      if (!r) {
+        valueEl.className = 'reco-value is-empty';
+        valueEl.textContent = 'Not enough info yet';
+        noteEl.textContent = 'Fill in weight, height, goal and activity, or take the quiz.';
+        return;
+      }
+      valueEl.className = 'reco-value';
+      valueEl.innerHTML = r.grams + ' <small>g / day</small>';
+      if (Math.abs(state.goal - r.grams) < 0.05) {
+        noteEl.textContent = recoExplain(r) + '. This is your current goal.';
+      } else {
+        noteEl.textContent = recoExplain(r) + '. Your goal is ' + formatG(state.goal) + '.';
+        btn.hidden = false;
+        btn.querySelector('.btn-label').textContent = 'Apply ' + r.grams + ' g as my goal';
+      }
+    }
+
+    function refreshSettings() {
+      var p = state.profile || emptyProfile();
+      profileErr.weight = '';
+      profileErr.height = '';
+      $('set-goal').value = formatAmount(state.goal);
+      $('set-weight').value = p.weight == null ? '' : formatAmount(p.weight);
+      $('set-height').value = p.height == null ? '' : formatAmount(p.height);
+      setPickValue('set-goal-type', findOpt(GOALS, p.goal));
+      setPickValue('set-activity', findOpt(ACTIVITIES, p.activity));
+      renderReco();
+    }
+
+    function normalizeProfile() {
+      state.profile = cleanProfile(state.profile);
+    }
+
+    function onProfileNumber(field, inputId, lo, hi, label, unit) {
+      var raw = $(inputId).value.trim();
+      if (!state.profile) state.profile = emptyProfile();
+      if (raw === '') {
+        state.profile[field] = null;
+        profileErr[field] = '';
+      } else {
+        var n = parseProtein(raw);
+        if (inRange(n, lo, hi)) {
+          state.profile[field] = n;
+          profileErr[field] = '';
+        } else {
+          profileErr[field] = label + ' must be between ' + lo + ' and ' + hi + ' ' + unit + '.';
+        }
+      }
+      normalizeProfile();
+      saveState(true);
+      renderReco();
+    }
+
+    function onProfileBlur(field, inputId) {
+      if (!profileErr[field]) return;
+      profileErr[field] = '';
+      var p = state.profile || emptyProfile();
+      $(inputId).value = p[field] == null ? '' : formatAmount(p[field]);
+      renderReco();
+    }
+
+    function applyGoal(grams) {
+      state.goal = grams;
+      saveState(true);
+      renderToday();
+      if (activeTab === 'stats') renderStats();
+    }
+
+    function applyReco() {
+      var r = profileReco();
+      if (!r) return;
+      applyGoal(r.grams);
+      $('set-goal').value = formatAmount(state.goal);
+      renderReco();
+    }
+
+    /* Modals (first-launch prompt and the option picker) */
+    function openModal(id) {
+      $('modal-overlay').classList.add('open');
+      ['modal-prompt', 'modal-pick'].forEach(function (m) {
+        var on = m === id;
+        $(m).classList.toggle('open', on);
+        $(m).setAttribute('aria-hidden', on ? 'false' : 'true');
+      });
+    }
+
+    function closeModal() {
+      $('modal-overlay').classList.remove('open');
+      ['modal-prompt', 'modal-pick'].forEach(function (m) {
+        $(m).classList.remove('open');
+        $(m).setAttribute('aria-hidden', 'true');
+      });
+      pickKind = null;
+    }
+
+    function modalOpen() {
+      return $('modal-overlay').classList.contains('open');
+    }
+
+    function optionHtml(o, selected, attr) {
+      return '<button class="quiz-opt' + (selected ? ' selected' : '') + '" type="button" ' + attr + '="' + o.id + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' +
+        '<span class="qo-main"><span class="qo-title" style="display:block">' + escapeHtml(o.name) + '</span><span class="qo-desc" style="display:block">' + escapeHtml(o.desc) + '</span></span>' +
+        '<span class="qo-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-11"/></svg></span></button>';
+    }
+
+    function openPicker(kind) {
+      pickKind = kind;
+      var list = kind === 'goal' ? GOALS : ACTIVITIES;
+      var cur = (state.profile || emptyProfile())[kind === 'goal' ? 'goal' : 'activity'];
+      $('pick-title').textContent = kind === 'goal' ? 'Your goal' : 'Activity level';
+      $('pick-list').innerHTML = list.map(function (o) { return optionHtml(o, o.id === cur, 'data-pick'); }).join('');
+      openModal('modal-pick');
+    }
+
+    function choosePick(id) {
+      if (!pickKind) return;
+      if (!state.profile) state.profile = emptyProfile();
+      state.profile[pickKind === 'goal' ? 'goal' : 'activity'] = id;
+      normalizeProfile();
+      saveState(true);
+      closeModal();
+      refreshSettingsKeepGoal();
+    }
+
+    function refreshSettingsKeepGoal() {
+      var typedGoal = $('set-goal').value;
+      refreshSettings();
+      $('set-goal').value = typedGoal;
+    }
+
+    /* "Skip for now": closes the quiz, keeps the goal, and never nags again. */
+    function skipQuiz() {
+      state.quizPromptSeen = true;
+      saveState(true);
+      closeQuiz();
+    }
+
+    function dismissPrompt() {
+      state.quizPromptSeen = true;
+      saveState(true);
+      closeModal();
+    }
+
+    function maybeShowPrompt() {
+      if (state.profile || state.quizPromptSeen) return;
+      setTimeout(function () {
+        if (state.profile || state.quizPromptSeen) return;
+        if (modalOpen() || $('sheet-quiz').classList.contains('open')) return;
+        openModal('modal-prompt');
+      }, 500);
+    }
+
+    /* Quiz: 0 weight, 1 height, 2 goal, 3 activity, 4 result */
+    function quizOpen() {
+      return $('sheet-quiz').classList.contains('open');
+    }
+
+    function openQuiz() {
+      var p = state.profile || emptyProfile();
+      quiz.weight = p.weight;
+      quiz.height = p.height;
+      quiz.goal = p.goal;
+      quiz.activity = p.activity;
+      quiz.result = null;
+      quiz.step = 0;
+      $('quiz-weight').value = p.weight == null ? '' : formatAmount(p.weight);
+      $('quiz-height').value = p.height == null ? '' : formatAmount(p.height);
+      $('quiz-goal-list').innerHTML = GOALS.map(function (o) { return optionHtml(o, o.id === quiz.goal, 'data-quiz-goal'); }).join('');
+      $('quiz-activity-list').innerHTML = ACTIVITIES.map(function (o) { return optionHtml(o, o.id === quiz.activity, 'data-quiz-activity'); }).join('');
+      renderQuiz();
+      openSheet('sheet-quiz');
+    }
+
+    function closeQuiz() {
+      try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (err) {}
+      closeSheet('sheet-quiz');
+      refreshSettingsKeepGoal();
+      $('set-goal').value = formatAmount(state.goal);
+      renderReco();
+    }
+
+    function renderQuiz() {
+      var s = quiz.step;
+      for (var i = 0; i < 5; i++) $('quiz-step-' + i).hidden = i !== s;
+      var bars = $('quiz-progress').children;
+      var filled = s >= 4 ? 4 : s + 1;
+      for (var j = 0; j < bars.length; j++) bars[j].classList.toggle('on', j < filled);
+      $('quiz-progress').setAttribute('aria-valuenow', String(filled));
+      $('btn-quiz-back').classList.toggle('invisible', s === 0);
+      var last = s === 4;
+      $('btn-quiz-next').hidden = last;
+      $('btn-quiz-skip').hidden = last;
+      $('quiz-actions').hidden = !last;
+      $('quiz-next-label').textContent = s === 3 ? 'See my goal' : 'Next';
+      $('btn-quiz-next').disabled = (s === 2 && !quiz.goal) || (s === 3 && !quiz.activity);
+      $('quiz-error').textContent = '';
+      Array.prototype.forEach.call($('quiz-goal-list').children, function (b) {
+        var on = b.getAttribute('data-quiz-goal') === quiz.goal;
+        b.classList.toggle('selected', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      Array.prototype.forEach.call($('quiz-activity-list').children, function (b) {
+        var on = b.getAttribute('data-quiz-activity') === quiz.activity;
+        b.classList.toggle('selected', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (last && quiz.result) {
+        var r = quiz.result;
+        $('quiz-result-num').innerHTML = r.grams + '<small>g / day</small>';
+        $('quiz-result-how').textContent = recoExplain(r);
+        $('quiz-result-cur').textContent = 'Your current goal: ' + formatG(state.goal);
+      }
+      $('quiz-body').scrollTop = 0;
+    }
+
+    function quizError(msg, inputId) {
+      $('quiz-error').textContent = msg;
+      if (inputId) $(inputId).focus();
+    }
+
+    function quizNext() {
+      var s = quiz.step;
+      if (s === 0) {
+        var w = parseProtein($('quiz-weight').value);
+        if (!inRange(w, WEIGHT_MIN, WEIGHT_MAX)) { quizError('Enter a weight between ' + WEIGHT_MIN + ' and ' + WEIGHT_MAX + ' kg.', 'quiz-weight'); return; }
+        quiz.weight = w;
+      } else if (s === 1) {
+        var h = parseProtein($('quiz-height').value);
+        if (!inRange(h, HEIGHT_MIN, HEIGHT_MAX)) { quizError('Enter a height between ' + HEIGHT_MIN + ' and ' + HEIGHT_MAX + ' cm.', 'quiz-height'); return; }
+        quiz.height = h;
+      } else if (s === 2) {
+        if (!quiz.goal) return;
+      } else if (s === 3) {
+        if (!quiz.activity) return;
+        var r = recommend(quiz.weight, quiz.height, quiz.goal, quiz.activity);
+        if (!r) return;
+        quiz.result = r;
+        state.profile = { weight: quiz.weight, height: quiz.height, goal: quiz.goal, activity: quiz.activity };
+        saveState(true);
+      }
+      quiz.step = s + 1;
+      renderQuiz();
+    }
+
+    function quizBack() {
+      if (quiz.step <= 0) return;
+      quiz.step -= 1;
+      renderQuiz();
+    }
+
+    function quizSetGoal() {
+      if (!quiz.result) return;
+      applyGoal(quiz.result.grams);
+      closeQuiz();
+    }
+
+    function bindProfile() {
+      $('set-weight').addEventListener('input', function () { onProfileNumber('weight', 'set-weight', WEIGHT_MIN, WEIGHT_MAX, 'Weight', 'kg'); });
+      $('set-height').addEventListener('input', function () { onProfileNumber('height', 'set-height', HEIGHT_MIN, HEIGHT_MAX, 'Height', 'cm'); });
+      $('set-weight').addEventListener('blur', function () { onProfileBlur('weight', 'set-weight'); });
+      $('set-height').addEventListener('blur', function () { onProfileBlur('height', 'set-height'); });
+      $('set-weight').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        $('set-height').focus();
+      });
+      $('set-height').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        $('set-height').blur();
+      });
+      $('btn-pick-goal').addEventListener('click', function () { openPicker('goal'); });
+      $('btn-pick-activity').addEventListener('click', function () { openPicker('activity'); });
+      $('pick-list').addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-pick]');
+        if (b) choosePick(b.getAttribute('data-pick'));
+      });
+      $('modal-overlay').addEventListener('click', function () {
+        if (pickKind) closeModal();
+      });
+      $('btn-apply-reco').addEventListener('click', applyReco);
+      $('btn-retake-quiz').addEventListener('click', openQuiz);
+      $('btn-prompt-start').addEventListener('click', function () {
+        dismissPrompt();
+        openQuiz();
+      });
+      $('btn-prompt-skip').addEventListener('click', dismissPrompt);
+      $('btn-close-quiz').addEventListener('click', closeQuiz);
+      $('btn-quiz-skip').addEventListener('click', skipQuiz);
+      $('btn-quiz-back').addEventListener('click', quizBack);
+      $('btn-quiz-next').addEventListener('click', quizNext);
+      $('btn-quiz-set').addEventListener('click', quizSetGoal);
+      $('btn-quiz-keep').addEventListener('click', closeQuiz);
+      $('quiz-goal-list').addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-quiz-goal]');
+        if (!b) return;
+        quiz.goal = b.getAttribute('data-quiz-goal');
+        renderQuiz();
+      });
+      $('quiz-activity-list').addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-quiz-activity]');
+        if (!b) return;
+        quiz.activity = b.getAttribute('data-quiz-activity');
+        renderQuiz();
+      });
+      ['quiz-weight', 'quiz-height'].forEach(function (id) {
+        $(id).addEventListener('input', function () { $('quiz-error').textContent = ''; });
+        $(id).addEventListener('keydown', function (ev) {
+          if (ev.key !== 'Enter') return;
+          ev.preventDefault();
+          quizNext();
+        });
+      });
+    }
+
+    /* ---- 1.18: past days (swipe on the ring) ---- */
+    var lastSeenToday = null;
+
+    function slideIn(el, fromX) {
+      try {
+        if (el && el.animate) el.animate([{ transform: 'translateX(' + fromX + 'px)', opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 220, easing: 'ease-out' });
+      } catch (err) {}
+    }
+
+    function setDay(offset, dir) {
+      offset = Math.min(0, Math.round(offset));
+      if (offset === dayOffset) return;
+      closeOpenSwipe(false);
+      dayOffset = offset;
+      renderToday();
+      var from = dir === 'prev' ? -56 : 56;
+      slideIn(document.querySelector('.ring-wrap'), from);
+      slideIn($('today-pills'), from);
+    }
+
+    function sheetOpenAny() {
+      return !!document.querySelector('.sheet.open');
+    }
+
+    /* Back to today when the app is reopened or the date changes. */
+    function resetToToday(animate) {
+      lastSeenToday = todayKey();
+      if (dayOffset === 0) { if (activeTab === 'today') renderToday(); return; }
+      if (sheetOpenAny()) return;
+      dayOffset = 0;
+      renderToday();
+      if (animate) slideIn(document.querySelector('.ring-wrap'), 56);
+    }
+
+    function checkNewDay() {
+      var k = todayKey();
+      if (k === lastSeenToday) return;
+      lastSeenToday = k;
+      dayOffset = 0;
+      renderToday();
+      if (activeTab === 'stats') renderStats();
+    }
+
+    function velocityOf(samples) {
+      if (!samples || samples.length < 2) return 0;
+      var a = samples[0], b = samples[samples.length - 1];
+      var dt = b.t - a.t;
+      return dt > 0 ? (b.x - a.x) / dt : 0;
+    }
+
+    function pushSample(g, ev) {
+      g.samples.push({ x: ev.clientX, t: ev.timeStamp });
+      while (g.samples.length > 1 && ev.timeStamp - g.samples[0].t > 90) g.samples.shift();
+    }
+
+    var navClickBlockUntil = 0;
+    document.addEventListener('click', function (ev) {
+      if (Date.now() < navClickBlockUntil) {
+        ev.stopPropagation();
+        ev.preventDefault();
+      }
+    }, true);
+
+    var dayG = null;
+    function bindDaySwipe() {
+      var ring = document.querySelector('.ring');
+      ring.addEventListener('pointerdown', function (ev) {
+        if (ev.isPrimary === false) return;
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        dayG = { pid: ev.pointerId, sx: ev.clientX, sy: ev.clientY, axis: null, dx: 0, samples: [{ x: ev.clientX, t: ev.timeStamp }] };
+      });
+      document.addEventListener('pointermove', function (ev) {
+        if (!dayG || ev.pointerId !== dayG.pid) return;
+        var dx = ev.clientX - dayG.sx, dy = ev.clientY - dayG.sy;
+        if (!dayG.axis) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          dayG.axis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
+          if (dayG.axis === 'x') navClickBlockUntil = Infinity;
+        }
+        if (dayG.axis !== 'x') return;
+        dayG.dx = dx;
+        pushSample(dayG, ev);
+      });
+      var end = function (ev) {
+        if (!dayG || ev.pointerId !== dayG.pid) return;
+        var g = dayG;
+        dayG = null;
+        if (g.axis !== 'x') return;
+        navClickBlockUntil = Date.now() + 350;
+        if (ev.type === 'pointercancel') return;
+        var vx = velocityOf(g.samples);
+        var go = Math.abs(g.dx) >= 48 || (Math.abs(vx) > 0.5 && Math.abs(g.dx) >= 24);
+        if (!go) return;
+        if (g.dx > 0) setDay(dayOffset - 1, 'prev');
+        else if (dayOffset < 0) setDay(dayOffset + 1, 'next');
+      };
+      document.addEventListener('pointerup', end);
+      document.addEventListener('pointercancel', end);
+      $('btn-day-back').addEventListener('click', function () { setDay(0, 'next'); });
+    }
+
+    /* ---- 1.18: Stats day card ---- */
+    var statsSel = null;
+
+    function statsDayItems(key) {
+      var day = state.days[key];
+      var list = (day && day.entries) ? day.entries.slice() : [];
+      list.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+      return list;
+    }
+
+    function renderDayCard(scroll) {
+      var card = $('day-card');
+      var chart = $('week-chart');
+      Array.prototype.forEach.call(chart.children, function (col, i) {
+        var on = statsSel === i;
+        col.classList.toggle('selected', on);
+        col.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      chart.classList.toggle('has-sel', statsSel !== null);
+      var body = document.querySelector('.stats-body');
+      if (statsSel === null) {
+        card.hidden = true;
+        if (scroll && body.scrollTop > 0) body.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      var date = weekDates(weekOffset)[statsSel];
+      var key = localDateKey(date);
+      var items = statsDayItems(key);
+      $('day-card-title').textContent = dayLabel(date);
+      $('day-card-total').textContent = formatG(dayTotal(key), false);
+      $('day-card-list').innerHTML = items.length
+        ? items.map(function (e) {
+          return '<div class="day-item"><span class="day-item-name">' + escapeHtml(e.name) + '</span><span class="day-item-g">' + formatG(e.protein, false) + '</span></div>';
+        }).join('')
+        : '<div class="day-empty">Nothing logged</div>';
+      card.hidden = false;
+      if (scroll) {
+        requestAnimationFrame(function () {
+          var want = card.offsetTop + card.offsetHeight + 16 - body.clientHeight;
+          if (want > body.scrollTop) body.scrollTo({ top: want, behavior: 'smooth' });
+        });
+      }
+    }
+
+    function toggleStatsDay(i) {
+      statsSel = statsSel === i ? null : i;
+      renderDayCard(true);
+    }
+
+    function bindStatsDays() {
+      var chart = $('week-chart');
+      chart.addEventListener('click', function (ev) {
+        var col = ev.target.closest('[data-day]');
+        if (!col) return;
+        toggleStatsDay(parseInt(col.getAttribute('data-day'), 10));
+      });
+      chart.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        var col = ev.target.closest('[data-day]');
+        if (!col) return;
+        ev.preventDefault();
+        toggleStatsDay(parseInt(col.getAttribute('data-day'), 10));
+      });
+    }
+
+    /* ---- 1.18: back swipe (any screen except Today) ---- */
+    var navG = null;
+    var SHEET_IDS = ['sheet-add', 'sheet-calc', 'sheet-edit', 'sheet-settings', 'sheet-quiz'];
+
+    function backLayer() {
+      if (modalOpen() || $('detail-pop').classList.contains('open')) return null;
+      var top = null;
+      SHEET_IDS.forEach(function (id) { if ($(id).classList.contains('open')) top = id; });
+      if (top) {
+        var stepBack = top === 'sheet-quiz' && quiz.step > 0;
+        return { kind: stepBack ? 'step' : 'sheet', id: top, host: $(top), el: stepBack ? $('quiz-body') : $(top) };
+      }
+      if (activeTab === 'stats') return { kind: 'stats', id: 'screen-stats', host: $('screen-stats'), el: $('screen-stats') };
+      return null;
+    }
+
+    function closeSheetByBack(id) {
+      if (id === 'sheet-add') closeAdd();
+      else if (id === 'sheet-calc') closeCalc();
+      else if (id === 'sheet-edit') { closeSheet('sheet-edit'); selectedEntryId = null; }
+      else if (id === 'sheet-quiz') closeQuiz();
+      else closeSheet(id);
+    }
+
+    function textSelected() {
+      try {
+        var sel = window.getSelection && window.getSelection();
+        if (sel && String(sel).length > 0) return true;
+        var a = document.activeElement;
+        return !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.selectionStart !== a.selectionEnd && a.selectionStart != null);
+      } catch (err) { return false; }
+    }
+
+    function dragApply(g, dx) {
+      var L = g.layer;
+      L.el.style.transition = 'none';
+      L.el.style.transform = 'translateX(' + dx + 'px)';
+      if (L.kind === 'step') L.el.style.opacity = String(1 - 0.5 * Math.min(1, dx / g.W));
+      if (L.kind === 'stats') {
+        var today = $('screen-today');
+        today.style.transform = 'translateX(' + (-(1 - Math.min(1, dx / g.W)) * 70) + 'px)';
+      }
+    }
+
+    function dragStart(g) {
+      var L = g.layer;
+      if (L.kind === 'stats') {
+        $('screen-today').classList.add('back-peek');
+        $('screen-stats').classList.add('back-drag');
+      } else if (L.kind === 'sheet') {
+        L.el.classList.add('back-drag');
+      }
+    }
+
+    function dragClear(g) {
+      var L = g.layer;
+      L.el.style.transition = '';
+      L.el.style.transform = '';
+      L.el.style.opacity = '';
+      L.el.classList.remove('back-drag');
+      if (L.kind === 'stats') {
+        var today = $('screen-today');
+        today.style.transform = '';
+        today.classList.remove('back-peek');
+      }
+    }
+
+    function dragFinish(g, commit) {
+      var L = g.layer;
+      var ease = 'transform 0.2s ease-out, opacity 0.2s ease-out';
+      if (!commit) {
+        L.el.style.transition = ease;
+        L.el.style.transform = 'translateX(0px)';
+        L.el.style.opacity = '';
+        if (L.kind === 'stats') $('screen-today').style.transform = 'translateX(-70px)';
+        setTimeout(function () { dragClear(g); }, 220);
+        return;
+      }
+      L.el.style.transition = ease;
+      L.el.style.transform = 'translateX(' + g.W + 'px)';
+      if (L.kind === 'step') L.el.style.opacity = '0';
+      if (L.kind === 'stats') $('screen-today').style.transform = 'translateX(0px)';
+      setTimeout(function () {
+        L.el.style.transition = 'none';
+        if (L.kind === 'sheet') {
+          closeSheetByBack(L.id);
+          dragClear(g);
+        } else if (L.kind === 'stats') {
+          weekOffset = 0;
+          statsSel = null;
+          setTab('today');
+          dragClear(g);
+        } else {
+          quizBack();
+          L.el.style.transform = 'translateX(-60px)';
+          L.el.style.opacity = '0';
+          void L.el.offsetWidth;
+          L.el.style.transition = ease;
+          L.el.style.transform = 'translateX(0px)';
+          L.el.style.opacity = '1';
+          setTimeout(function () { dragClear(g); }, 220);
+        }
+      }, 210);
+    }
+
+    function bindBackSwipe() {
+      document.addEventListener('pointerdown', function (ev) {
+        if (ev.isPrimary === false) return;
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        if (navG) return;
+        var L = backLayer();
+        if (!L || !L.host.contains(ev.target)) return;
+        if (ev.target.closest && ev.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+        if (openSwipeRow && openSwipeRow.contains(ev.target)) return;
+        navG = { pid: ev.pointerId, sx: ev.clientX, sy: ev.clientY, axis: null, dx: 0, W: $('app').clientWidth, layer: L, samples: [{ x: ev.clientX, t: ev.timeStamp }] };
+      });
+      document.addEventListener('pointermove', function (ev) {
+        if (!navG || ev.pointerId !== navG.pid) return;
+        var dx = ev.clientX - navG.sx, dy = ev.clientY - navG.sy;
+        if (!navG.axis) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          var rowClaims = swipe.pointerId === ev.pointerId && swipe.axis === 'x';
+          if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.15 && !rowClaims && !textSelected()) {
+            navG.axis = 'x';
+            navClickBlockUntil = Infinity;
+            dragStart(navG);
+          } else {
+            navG.axis = 'y';
+            return;
+          }
+        }
+        if (navG.axis !== 'x') return;
+        navG.dx = Math.max(0, dx);
+        pushSample(navG, ev);
+        dragApply(navG, navG.dx);
+      });
+      var end = function (ev) {
+        if (!navG || ev.pointerId !== navG.pid) return;
+        var g = navG;
+        navG = null;
+        if (g.axis !== 'x') return;
+        navClickBlockUntil = Date.now() + 350;
+        var vx = velocityOf(g.samples);
+        var commit = ev.type !== 'pointercancel' && (g.dx > g.W * 0.35 || (vx > 0.6 && g.dx > 30));
+        dragFinish(g, commit);
+      };
+      document.addEventListener('pointerup', end);
+      document.addEventListener('pointercancel', end);
+    }
+
     function init() {
       try {
         loadState();
@@ -2726,11 +3850,18 @@
         setupHaptest();
         renderToday();
         renderStats();
+        maybeShowPrompt();
+        lastSeenToday = todayKey();
         agoTimer = setInterval(function () {
-          if (activeTab === 'today') {
+          checkNewDay();
+          if (activeTab === 'today' && dayOffset >= 0) {
             $('last-updated').textContent = formatAgo(state.lastUpdated);
           }
         }, 60000);
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState !== 'visible') return;
+          resetToToday(true);
+        });
       } catch (err) {
         try { loadState(); renderToday(); } catch (e2) {}
       }
