@@ -8,11 +8,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Proty">
-  <link rel="manifest" href="./manifest.webmanifest?v=1.20">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.20">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.20">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.20">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.20">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.21">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1.21">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.21">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1.21">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1.21">
   <title>Proty</title>
   <style>
     :root {
@@ -1176,6 +1176,27 @@
     .calc-back { display: inline-flex; align-items: center; gap: 1px; padding-left: 2px; }
     .calc-back svg { width: 22px; height: 22px; display: block; }
 
+
+    /* 1.21: calculator expands in place on the Add screen */
+    #form-add .form-row label { width: 158px; white-space: nowrap; }
+    #form-add .form-row[hidden] { display: none; }
+    #form-add .form-card { transition: margin-bottom 0.26s ease; }
+    #form-add.calc-mode .form-card { margin-bottom: 14px; }
+    .calc-extra {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.26s ease;
+    }
+    .calc-extra.open { grid-template-rows: 1fr; }
+    .calc-extra-inner { overflow: hidden; min-height: 0; opacity: 0; transition: opacity 0.2s ease; }
+    .calc-extra.open .calc-extra-inner { opacity: 1; }
+    .add-preview-label { padding: 2px 4px 8px; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: -0.1px; }
+    .add-preview { margin: 0 0 14px; }
+    .add-actions-row .calc-btn { transition: background 0.2s ease, box-shadow 0.2s ease; }
+    .add-actions-row .calc-btn.on { background: rgba(95, 212, 122, 0.14); box-shadow: inset 0 0 0 2px var(--green); }
+    .form-row.row-in { animation: rowIn 0.24s ease; }
+    @keyframes rowIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
     /* Action sheet */
     .detail-pop {
       position: absolute;
@@ -1392,14 +1413,33 @@
               <label for="add-name">Name</label>
               <input id="add-name" type="text" maxlength="80" placeholder="e.g. Greek Yogurt" enterkeyhint="next" autocomplete="off" autocapitalize="sentences">
             </div>
-            <div class="form-row">
+            <div class="form-row" id="add-protein-row">
               <label for="add-protein">Protein (g)</label>
               <input id="add-protein" type="text" inputmode="decimal" placeholder="" enterkeyhint="done" autocomplete="off">
+            </div>
+            <div class="form-row calc-only" id="add-mass-row" hidden>
+              <label for="calc-mass">Net weight (g)</label>
+              <input id="calc-mass" type="text" inputmode="decimal" placeholder="" enterkeyhint="next" autocomplete="off">
+            </div>
+            <div class="form-row calc-only" id="add-per-row" hidden>
+              <label for="calc-per">Protein per 100g</label>
+              <input id="calc-per" type="text" inputmode="decimal" placeholder="" enterkeyhint="done" autocomplete="off">
+            </div>
+          </div>
+          <div class="calc-extra" id="add-calc-extra" aria-hidden="true">
+            <div class="calc-extra-inner">
+              <div class="add-preview-label">Preview</div>
+              <div class="calc-preview add-preview" id="calc-preview">
+                <div class="pill">
+                  <span class="pill-name is-placeholder" id="calc-preview-name">Name</span>
+                  <span class="pill-g is-placeholder" id="calc-preview-g">—</span>
+                </div>
+              </div>
             </div>
           </div>
           <div class="add-actions-row">
             <button class="primary-btn" id="btn-add" type="button"><span class="btn-label">Add</span><span class="btn-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg></span><label class="haptic-overlay" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label></button>
-            <button class="calc-btn" id="btn-add-open-calc" type="button" aria-label="Calculator">
+            <button class="calc-btn" id="btn-add-open-calc" type="button" aria-label="Calculator" aria-pressed="false">
               <svg viewBox="42 48 92 122" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M57 48H119A15 15 0 0 1 134 63V155A15 15 0 0 1 119 170H57A15 15 0 0 1 42 155V63A15 15 0 0 1 57 48ZM60 64H116A4 4 0 0 1 120 68V83A4 4 0 0 1 116 87H60A4 4 0 0 1 56 83V68A4 4 0 0 1 60 64ZM59.5 99H67.5A3.5 3.5 0 0 1 71 102.5V110.5A3.5 3.5 0 0 1 67.5 114H59.5A3.5 3.5 0 0 1 56 110.5V102.5A3.5 3.5 0 0 1 59.5 99ZM83.5 99H92.5A3.5 3.5 0 0 1 96 102.5V110.5A3.5 3.5 0 0 1 92.5 114H83.5A3.5 3.5 0 0 1 80 110.5V102.5A3.5 3.5 0 0 1 83.5 99ZM107.5 99H116.5A3.5 3.5 0 0 1 120 102.5V110.5A3.5 3.5 0 0 1 116.5 114H107.5A3.5 3.5 0 0 1 104 110.5V102.5A3.5 3.5 0 0 1 107.5 99ZM59.5 119.5H67.5A3.5 3.5 0 0 1 71 123.0V130.5A3.5 3.5 0 0 1 67.5 134H59.5A3.5 3.5 0 0 1 56 130.5V123.0A3.5 3.5 0 0 1 59.5 119.5ZM83.5 119.5H92.5A3.5 3.5 0 0 1 96 123.0V130.5A3.5 3.5 0 0 1 92.5 134H83.5A3.5 3.5 0 0 1 80 130.5V123.0A3.5 3.5 0 0 1 83.5 119.5ZM107.5 119.5H116.5A3.5 3.5 0 0 1 120 123.0V130.5A3.5 3.5 0 0 1 116.5 134H107.5A3.5 3.5 0 0 1 104 130.5V123.0A3.5 3.5 0 0 1 107.5 119.5ZM59.5 140H67.5A3.5 3.5 0 0 1 71 143.5V151.5A3.5 3.5 0 0 1 67.5 155H59.5A3.5 3.5 0 0 1 56 151.5V143.5A3.5 3.5 0 0 1 59.5 140ZM83.5 140H92.5A3.5 3.5 0 0 1 96 143.5V151.5A3.5 3.5 0 0 1 92.5 155H83.5A3.5 3.5 0 0 1 80 151.5V143.5A3.5 3.5 0 0 1 83.5 140ZM107.5 140H116.5A3.5 3.5 0 0 1 120 143.5V151.5A3.5 3.5 0 0 1 116.5 155H107.5A3.5 3.5 0 0 1 104 151.5V143.5A3.5 3.5 0 0 1 107.5 140Z"/>
               </svg>
@@ -1410,48 +1450,6 @@
           <h2>Previously used</h2>
         </div>
         <div class="prev-list" id="prev-list"></div>
-      </div>
-    </div>
-
-    <div class="sheet" id="sheet-calc" aria-hidden="true">
-      <header class="sheet-header">
-        <div class="header-side">
-          <button class="text-btn calc-back" id="btn-back-calc" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
-        </div>
-        <h1>Calculator</h1>
-        <div class="header-side right">
-          <button class="text-btn" id="btn-close-calc" type="button">close</button>
-        </div>
-      </header>
-      <div class="sheet-body">
-        <div id="form-calc">
-          <div class="form-card">
-            <div class="form-row">
-              <label for="calc-name">Name</label>
-              <input id="calc-name" type="text" maxlength="80" placeholder="e.g. Greek Yogurt" enterkeyhint="next" autocomplete="off" autocapitalize="sentences">
-            </div>
-            <div class="form-row">
-              <label for="calc-mass">Net weight (g)</label>
-              <input id="calc-mass" type="text" inputmode="decimal" placeholder="" enterkeyhint="next" autocomplete="off">
-            </div>
-            <div class="form-row">
-              <label for="calc-per">Protein per 100g</label>
-              <input id="calc-per" type="text" inputmode="decimal" placeholder="" enterkeyhint="done" autocomplete="off">
-            </div>
-          </div>
-          <div class="calc-preview" id="calc-preview">
-            <div class="pill">
-              <span class="pill-name is-placeholder" id="calc-preview-name">Name</span>
-              <span class="pill-g is-placeholder" id="calc-preview-g">—</span>
-            </div>
-          </div>
-          <button class="primary-btn" id="btn-calc-add" type="button" disabled><span class="btn-label">Add</span><span class="btn-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg></span><label class="haptic-overlay" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label></button>
-          <p class="hint" id="calc-hint">Enter name, net weight, and protein per 100g to preview the entry.</p>
-        </div>
-        <div class="prev-head calc-prev-head" id="calc-prev-head">
-          <h2>Previously calculated</h2>
-        </div>
-        <div class="prev-list calc-prev-list" id="calc-prev-list"></div>
       </div>
     </div>
 
@@ -1521,7 +1519,7 @@
           <button class="secondary-btn" id="btn-retake-quiz" type="button">Retake quiz</button>
           <p class="hint">Entries are saved on this device by local date. Changing the goal updates Today and Stats right away. Profile changes never touch your goal until you apply the recommendation.</p>
           <p class="app-about-name">Proty</p>
-          <p class="version-label">Version 1.20</p>
+          <p class="version-label">Version 1.21</p>
         </div>
       </div>
     </div>
@@ -1628,7 +1626,7 @@
     const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
     const state = {
-      version: '1.20',
+      version: '1.21',
       goal: 136,
       history: [],
       calculated: [],
@@ -1749,7 +1747,7 @@
 
     function defaultState() {
       return {
-        version: '1.20',
+        version: '1.21',
         goal: 136,
         history: [],
         calculated: [],
@@ -1791,7 +1789,7 @@
 
     function migrateFromV1(raw) {
       const next = {
-        version: '1.20',
+        version: '1.21',
         goal: (typeof raw.goal === 'number' && raw.goal > 0) ? raw.goal : 136,
         days: (raw.days && typeof raw.days === 'object') ? raw.days : {},
         history: buildHistoryFromDays(raw.days),
@@ -1864,7 +1862,7 @@
     }
 
     function applyState(next) {
-      state.version = '1.20';
+      state.version = '1.21';
       state.goal = typeof next.goal === 'number' && next.goal > 0 ? next.goal : 136;
       state.days = (next.days && typeof next.days === 'object') ? next.days : {};
       if (Array.isArray(next.history)) {
@@ -1966,7 +1964,7 @@
     function saveState(keepStamp) {
       if (!keepStamp) state.lastUpdated = Date.now();
       var snapshot = {
-        version: '1.20',
+        version: '1.21',
         goal: state.goal,
         history: state.history,
         calculated: state.calculated,
@@ -2456,53 +2454,6 @@
 
     var COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>';
 
-    function renderCalculated() {
-      var list = $('calc-prev-list');
-      var head = $('calc-prev-head');
-      var items = orderedCalculated();
-      /* 1.20: also show calculated items that live in Previously used. */
-      var seen = {};
-      items.forEach(function (c) { seen[normalizeName(c.name)] = true; });
-      state.history.filter(isCalcItem).forEach(function (h) {
-        if (seen[normalizeName(h.name)]) return;
-        seen[normalizeName(h.name)] = true;
-        items.push({ id: h.id, name: h.name, per100: Number(h.per100), mass: Number(h.mass), lastUsed: h.lastUsed });
-      });
-      head.hidden = !items.length;
-      list.innerHTML = items.map(function (c) {
-        return '<div class="calc-prev-row" data-calc-id="' + escapeHtml(c.id) + '">' +
-          '<span class="prev-name">' + escapeHtml(c.name) + '</span>' +
-          '<span class="prev-g">' + formatAmount(c.per100) + ' g / 100 g</span>' +
-          '<div class="prev-actions">' +
-          '<button class="prev-copy" type="button" data-calc-copy="' + escapeHtml(c.id) + '" aria-label="Copy to calculator">' +
-          COPY_SVG + '</button>' +
-          '</div></div>';
-      }).join('');
-    }
-
-    function copyCalculatedToForm(id) {
-      var item = null;
-      for (var i = 0; i < state.calculated.length; i++) {
-        if (state.calculated[i].id === id) { item = state.calculated[i]; break; }
-      }
-      if (!item) {
-        for (var j = 0; j < state.history.length; j++) {
-          if (state.history[j].id === id && isCalcItem(state.history[j])) { item = state.history[j]; break; }
-        }
-      }
-      if (!item) return;
-      /* Same order as the Add-mode copy (which opens the keyboard on iOS):
-         fill the fields, focus the input, then select its content. No haptic
-         overlay on this button, so nothing takes the focus away afterwards. */
-      $('calc-name').value = item.name;
-      $('calc-per').value = isFinite(item.per100) ? formatAmount(item.per100) : '';
-      var mass = $('calc-mass');
-      mass.value = isFinite(item.mass) && item.mass > 0 ? formatAmount(item.mass) : '';
-      updateCalcPreview();
-      mass.focus();
-      selectAll(mass);
-    }
-
     function selectAll(input) {
       try { input.select(); } catch (err) {}
       try { if (input.setSelectionRange) input.setSelectionRange(0, input.value.length); } catch (err2) {}
@@ -2515,6 +2466,8 @@
     }
 
     function openAdd() {
+      setCalcMode(false, false);
+      resetCalcFields();
       capturePrevOrder();
       resetAddForm();
       openSheet('sheet-add');
@@ -2522,6 +2475,8 @@
     }
 
     function closeAdd() {
+      setCalcMode(false, false);
+      resetCalcFields();
       restoreCheck($('btn-add'));
       closeSheet('sheet-add');
     }
@@ -2622,6 +2577,7 @@
     }
 
     function submitAdd(ev) {
+      if (calcMode) { submitCalc(ev); return; }
       var name = $('add-name').value.trim();
       var protein = parseProtein($('add-protein').value);
       if (!name || !isFinite(protein)) {
@@ -2677,13 +2633,15 @@
     }
 
     /* 1.20: Copy on a calculated item reopens Calculator mode with its data. */
+    /* 1.21: Copy on a calculated item expands calculator mode in place. */
     function copyHistoryToCalc(item) {
-      if (!$('sheet-calc').classList.contains('open')) openCalc();
-      $('calc-name').value = item.name;
+      setCalcMode(true, false);
+      $('add-name').value = item.name;
       $('calc-per').value = formatAmount(Number(item.per100));
       var mass = $('calc-mass');
       mass.value = isFinite(Number(item.mass)) && Number(item.mass) > 0 ? formatAmount(Number(item.mass)) : '';
       updateCalcPreview();
+      renderHistory();
       mass.focus();
       selectAll(mass);
     }
@@ -2692,6 +2650,7 @@
       var item = state.history.find(function (h) { return h.id === id; });
       if (!item) return;
       if (isCalcItem(item)) { copyHistoryToCalc(item); return; }
+      setCalcMode(false, false);
       $('add-name').value = item.name;
       $('add-protein').value = formatAmount(item.protein);
       renderHistory();
@@ -3009,6 +2968,8 @@
       }, true);
     }
 
+    var calcMode = false;
+
     function computedCalcProtein() {
       var mass = parseProtein($('calc-mass').value);
       var per = parseProtein($('calc-per').value);
@@ -3016,8 +2977,10 @@
       return Math.round(mass * per / 100);
     }
 
+    /* Live preview card and Add state while calculator mode is expanded. */
     function updateCalcPreview() {
-      var name = ($('calc-name').value || '').trim();
+      if (!calcMode) return;
+      var name = ($('add-name').value || '').trim();
       var grams = computedCalcProtein();
       var nameEl = $('calc-preview-name');
       var gEl = $('calc-preview-g');
@@ -3025,80 +2988,100 @@
       nameEl.textContent = name || 'Name';
       nameEl.classList.toggle('is-placeholder', !name);
       if (grams == null) {
-        gEl.textContent = '—';
+        gEl.textContent = '\u2014';
         gEl.classList.add('is-placeholder');
       } else {
         gEl.textContent = formatG(grams, false);
         gEl.classList.remove('is-placeholder');
       }
-      $('btn-calc-add').disabled = !ready;
-      /* Typing again makes Add usable: drop the slow dim so it lights up at once. */
-      if (ready) $('btn-calc-add').classList.remove('slow-dim');
-      $('calc-hint').textContent = ready
-        ? 'This is how the entry will look on Today.'
-        : 'Enter name, net weight, and protein per 100g to preview the entry.';
+      var btn = $('btn-add');
+      btn.disabled = !ready;
+      if (ready) btn.classList.remove('slow-dim');
     }
 
-    function resetCalcForm() {
-      $('calc-name').value = '';
+    function animateRows(ids) {
+      ids.forEach(function (id) {
+        var el = $(id);
+        el.classList.remove('row-in');
+        void el.offsetWidth;
+        el.classList.add('row-in');
+      });
+    }
+
+    /* Expand (on) or collapse calculator mode in place. Name is shared and kept. */
+    function setCalcMode(on, focus) {
+      on = !!on;
+      var changed = on !== calcMode;
+      calcMode = on;
+      $('form-add').classList.toggle('calc-mode', on);
+      $('add-protein-row').hidden = on;
+      $('add-mass-row').hidden = !on;
+      $('add-per-row').hidden = !on;
+      var extra = $('add-calc-extra');
+      extra.classList.toggle('open', on);
+      extra.setAttribute('aria-hidden', on ? 'false' : 'true');
+      var toggle = $('btn-add-open-calc');
+      toggle.classList.toggle('on', on);
+      toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var btn = $('btn-add');
+      if (on) {
+        if (changed) {
+          $('calc-mass').value = '';
+          $('calc-per').value = '';
+          clearCalcLit();
+        }
+        updateCalcPreview();
+        if (changed) animateRows(['add-mass-row', 'add-per-row']);
+        if (focus) $('calc-mass').focus();
+      } else {
+        clearCalcLit();
+        btn.disabled = false;
+        if (changed) animateRows(['add-protein-row']);
+      }
+    }
+
+    function clearCalcLit() {
+      clearTimeout(calcLitTimer);
+      var btn = $('btn-add');
+      btn.classList.remove('keep-lit', 'slow-dim');
+    }
+
+    function resetCalcFields() {
       $('calc-mass').value = '';
       $('calc-per').value = '';
-      updateCalcPreview();
     }
 
-    function openCalc(prefillName) {
-      frozenCalcOrder = sortedCalculated().map(function (c) { return c.id; });
-      renderCalculated();
-      resetCalcForm();
-      var carried = String(prefillName || '').trim();
-      if (carried) $('calc-name').value = carried;
-      updateCalcPreview();
-      openSheet('sheet-calc');
-      setTimeout(function () {
-        if (!$('sheet-calc').classList.contains('open')) return;
-        if (carried) $('calc-mass').focus();
-        else $('calc-name').focus();
-      }, 280);
-    }
-
-    /* Back: return to the Add screen underneath. */
-    function backFromCalc() {
-      closeCalc();
-    }
-
-    /* Close: leave Calculator and the Add screen, back to Today. */
-    function closeCalcAll() {
-      closeCalc();
-      closeAdd();
-    }
-
-    function closeCalc() {
-      clearTimeout(calcLitTimer);
-      $('btn-calc-add').classList.remove('keep-lit', 'slow-dim');
-      restoreCheck($('btn-calc-add'));
-      closeSheet('sheet-calc');
+    function toggleCalcMode() {
+      var on = !calcMode;
+      setCalcMode(on, false);
+      /* Focus synchronously inside the tap so the iOS keyboard follows. */
+      if (on) {
+        if (($('add-name').value || '').trim()) $('calc-mass').focus();
+        else $('add-name').focus();
+      }
     }
 
     function submitCalc(ev) {
-      var name = ($('calc-name').value || '').trim();
+      var name = ($('add-name').value || '').trim();
       var grams = computedCalcProtein();
       if (!name || grams == null) {
         updateCalcPreview();
-        if (!name) $('calc-name').focus();
+        if (!name) $('add-name').focus();
         else if (!isFinite(parseProtein($('calc-mass').value)) || parseProtein($('calc-mass').value) <= 0) $('calc-mass').focus();
         else $('calc-per').focus();
         return;
       }
-      /* 1.20: calculator adds go to Previously calculated and to Previously used. */
-      calcMeta = { per100: parseProtein($('calc-per').value), mass: parseProtein($('calc-mass').value) };
+      var per = parseProtein($('calc-per').value);
+      var mass = parseProtein($('calc-mass').value);
+      /* Calculator adds go to Previously used with their calculator data. */
+      calcMeta = { per100: per, mass: mass };
       addEntry(name, grams, false, true);
       calcMeta = null;
-      rememberCalculated(name, parseProtein($('calc-per').value), parseProtein($('calc-mass').value), Date.now());
+      rememberCalculated(name, per, mass, Date.now());
       saveState();
-      renderCalculated();
       /* Clearing the form disables Add; keep it lit until the check animation
          has fully played and "Add" is back (0.2 + 0.2 + 1.35 + 0.2 + 0.2 s). */
-      var calcBtn = $('btn-calc-add');
+      var calcBtn = $('btn-add');
       calcBtn.classList.add('keep-lit');
       clearTimeout(calcLitTimer);
       calcLitTimer = setTimeout(function () {
@@ -3107,7 +3090,10 @@
         void calcBtn.offsetWidth;
         calcBtn.classList.remove('keep-lit');
       }, CHECK_FADE_MS * 4 + CHECK_HOLD_MS + 100);
-      resetCalcForm();
+      $('add-name').value = '';
+      resetCalcFields();
+      updateCalcPreview();
+      renderHistory();
       flashCheck(calcBtn);
     }
 
@@ -3224,26 +3210,20 @@
       bindStatsDays();
       bindBackSwipe();
 
-      /* 1.20: the calculator opens from the Add screen and sits on top of it. */
-      $('btn-add-open-calc').addEventListener('click', function () {
-        openCalc($('add-name').value);
-      });
-      $('btn-back-calc').addEventListener('click', backFromCalc);
-      $('btn-close-calc').addEventListener('click', closeCalcAll);
-      $('btn-calc-add').addEventListener('click', submitCalc);
-      $('calc-prev-list').addEventListener('click', function (ev) {
-        var copy = ev.target.closest('[data-calc-copy]');
-        if (!copy) return;
-        copyCalculatedToForm(copy.getAttribute('data-calc-copy'));
-      });
-      ['calc-name', 'calc-mass', 'calc-per'].forEach(function (id) {
+      /* 1.21: the calculator toggle expands the Add form in place. */
+      $('btn-add-open-calc').addEventListener('pointerdown', function (ev) { ev.preventDefault(); });
+      $('btn-add-open-calc').addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+      $('btn-add-open-calc').addEventListener('click', toggleCalcMode);
+      ['calc-mass', 'calc-per'].forEach(function (id) {
         $(id).addEventListener('input', updateCalcPreview);
       });
-      $('calc-name').addEventListener('keydown', function (ev) {
-        if (ev.key !== 'Enter') return;
+      $('add-name').addEventListener('input', updateCalcPreview);
+      $('add-name').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter' || !calcMode) return;
         ev.preventDefault();
+        ev.stopImmediatePropagation();
         $('calc-mass').focus();
-      });
+      }, true);
       $('calc-mass').addEventListener('keydown', function (ev) {
         if (ev.key !== 'Enter') return;
         ev.preventDefault();
@@ -3255,7 +3235,6 @@
         submitCalc(ev);
       });
 
-
       setupSwipe();
 
       document.addEventListener('keydown', function (ev) {
@@ -3263,7 +3242,6 @@
         if (modalOpen()) { if (pickKind) closeModal(); else dismissPrompt(); return; }
         if (quizOpen()) { closeQuiz(); return; }
         if ($('detail-pop').classList.contains('open')) { closeActionSheet(); return; }
-        if ($('sheet-calc').classList.contains('open')) { backFromCalc(); return; }
         if ($('sheet-edit').classList.contains('open')) { closeSheet('sheet-edit'); return; }
         if ($('sheet-add').classList.contains('open')) { closeAdd(); return; }
         if ($('sheet-settings').classList.contains('open')) { closeSheet('sheet-settings'); }
@@ -3807,7 +3785,7 @@
 
     /* ---- 1.18: back swipe (any screen except Today) ---- */
     var navG = null;
-    var SHEET_IDS = ['sheet-add', 'sheet-calc', 'sheet-edit', 'sheet-settings', 'sheet-quiz'];
+    var SHEET_IDS = ['sheet-add', 'sheet-edit', 'sheet-settings', 'sheet-quiz'];
 
     function backLayer() {
       if (modalOpen() || $('detail-pop').classList.contains('open')) return null;
@@ -3823,7 +3801,6 @@
 
     function closeSheetByBack(id) {
       if (id === 'sheet-add') closeAdd();
-      else if (id === 'sheet-calc') backFromCalc();
       else if (id === 'sheet-edit') { closeSheet('sheet-edit'); selectedEntryId = null; }
       else if (id === 'sheet-quiz') closeQuiz();
       else closeSheet(id);
